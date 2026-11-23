@@ -555,15 +555,28 @@ function computeBookingSummaryLines(input: {
   const senderName = [sender.firstName, sender.lastName].filter(Boolean).join(" ");
   const senderMobile =
     formatAuMobileLabel(sender.mobile) || sender.mobile.trim();
-  const fromParts = [senderName, senderMobile, sender.businessName.trim()].filter(
-    Boolean,
-  );
+  const fromParts = [
+    senderName,
+    sender.email.trim(),
+    senderMobile,
+    sender.businessName.trim(),
+  ].filter(Boolean);
   const fromLine =
     fromParts.length > 0 ? fromParts.join(" · ") : input.senderLine || "—";
   const recvName = [receiver.firstName, receiver.lastName].filter(Boolean).join(" ");
   const displayName = recvName || contactDisplayFirstName(input.receiverLine);
+  const recvMobile =
+    formatAuMobileLabel(receiver.mobile) || receiver.mobile.trim();
   const destination = deliveryDestinationLabel(input.receiverLine, input.suburb);
-  const toLine = `${displayName} · door, ${destination}`;
+  const toContactParts = [
+    displayName,
+    receiver.email.trim(),
+    recvMobile,
+  ].filter(Boolean);
+  const toLine =
+    toContactParts.length > 0
+      ? toContactParts.join(" · ")
+      : input.receiverLine.trim() || "—";
   const parcelSizeLabel =
     AI_SIZE_OPTIONS.find((s) => s.id === input.sizeId)?.label ?? "Parcel";
   const parcelLine =
