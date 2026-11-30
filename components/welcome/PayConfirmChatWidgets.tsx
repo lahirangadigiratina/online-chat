@@ -1,6 +1,5 @@
 "use client";
-
-const PGO_ORANGE = "#C44717";
+import { PGO_ORANGE } from "@/lib/brand-colors";
 
 export function PayConfirmCircleMark({ selected }: { selected: boolean }) {
   if (selected) {
@@ -27,11 +26,11 @@ export function PayConfirmCircleMark({ selected }: { selected: boolean }) {
 function TermsPolicyLinks() {
   return (
     <>
-      <span className="font-semibold text-[#C44717] underline underline-offset-2">
+      <span className="font-semibold text-[#F25010] underline underline-offset-2">
         Terms &amp; Conditions
       </span>{" "}
       and{" "}
-      <span className="font-semibold text-[#C44717] underline underline-offset-2">
+      <span className="font-semibold text-[#F25010] underline underline-offset-2">
         Privacy Policy
       </span>
     </>
@@ -82,7 +81,7 @@ export function TermsAgreementCard({ locked }: { locked?: boolean }) {
   return (
     <div
       className={`flex w-full items-start gap-3 rounded-2xl border bg-white p-4 shadow-sm ${
-        locked ? "border-2 border-[#C44717]" : "border-neutral-200"
+        locked ? "border-2 border-[#F25010]" : "border-neutral-200"
       }`}
     >
       <PayConfirmCircleMark selected={!!locked} />
@@ -181,7 +180,7 @@ export function DangerousGoodsCard({
       disabled={disabled}
       onClick={onToggle}
       className={`flex w-full items-start gap-3 rounded-2xl border bg-white p-4 text-left shadow-sm transition disabled:opacity-90 ${
-        selected ? "border-2 border-[#C44717]" : "border-neutral-200"
+        selected ? "border-2 border-[#F25010]" : "border-neutral-200"
       }`}
     >
       <PayConfirmCircleMark selected={selected} />
@@ -197,7 +196,7 @@ export function DangerousGoodsCard({
 
 export function DangerousGoodsLockedCard() {
   return (
-    <div className="flex w-full items-start gap-3 rounded-2xl border-2 border-[#C44717] bg-white p-4 shadow-sm">
+    <div className="flex w-full items-start gap-3 rounded-2xl border-2 border-[#F25010] bg-white p-4 shadow-sm">
       <PayConfirmCircleMark selected />
       <span className="min-w-0">
         <span className="block text-[15px] font-bold text-[#0B1B32]">No dangerous goods</span>
@@ -233,7 +232,7 @@ export function DangerousChoiceButtons({
         type="button"
         disabled={disabled}
         onClick={onContains}
-        className="rounded-full border border-[#C44717] bg-white py-3 text-[15px] font-bold text-[#0B1B32] transition active:scale-[0.99] disabled:opacity-50"
+        className="rounded-full border border-[#F25010] bg-white py-3 text-[15px] font-bold text-[#0B1B32] transition active:scale-[0.99] disabled:opacity-50"
       >
         It does contain some
       </button>
@@ -276,7 +275,7 @@ export function PayConfirmationsButtons({
           type="button"
           disabled={disabled}
           onClick={onContainsDangerous}
-          className="rounded-full border border-[#C44717] bg-white py-3 text-[15px] font-bold text-[#0B1B32] transition active:scale-[0.99] disabled:opacity-50"
+          className="rounded-full border border-[#F25010] bg-white py-3 text-[15px] font-bold text-[#0B1B32] transition active:scale-[0.99] disabled:opacity-50"
         >
           It does contain some
         </button>

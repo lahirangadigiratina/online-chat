@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState, type ReactNode } from "react";
+import { PGO_ORANGE } from "@/lib/brand-colors";
 import { ChatFlowFooter, ChatFlowHeader } from "./ChatFlowHeader";
 import { BotReply, ChatScrollArea, ChatTranscript } from "./ChatTranscript";
 import {
@@ -12,8 +13,6 @@ import {
   type ParsedReceiverDetails,
 } from "./chatThread";
 
-const PGO_ORANGE = "#C44717";
-const PGO_ORANGE_BTN = "#C44111";
 
 type View = "confirm" | "edit";
 type EditReason = "fix" | "manual";
@@ -87,8 +86,8 @@ function FormField({
         onChange={(e) => onChange(e.target.value)}
         className={`w-full rounded-xl border bg-white px-3.5 py-3 text-[15px] text-[#0B1B32] outline-none placeholder:text-neutral-400 ${
           highlighted
-            ? "border-2 border-[#E8651A]"
-            : "border border-neutral-200 focus:border-[#E8651A] focus:ring-2 focus:ring-[#E8651A]/12"
+            ? "border-2 border-[#F25010]"
+            : "border border-neutral-200 focus:border-[#F25010] focus:ring-2 focus:ring-[#F25010]/12"
         }`}
       />
     </label>
@@ -375,7 +374,7 @@ export function ChatPayScreen({
                   onClick={saveDetails}
                   disabled={editReason === "manual" && !manualReady}
                   className="mt-6 w-full rounded-full py-3.5 text-base font-bold leading-none text-white transition active:scale-[0.99] disabled:opacity-45"
-                  style={{ backgroundColor: PGO_ORANGE_BTN }}
+                  style={{ backgroundColor: PGO_ORANGE }}
                 >
                   Save details
                 </button>
@@ -424,7 +423,7 @@ export function ChatPayScreen({
                   type="button"
                   onClick={saveDetails}
                   className="mt-6 w-full rounded-full py-3.5 text-base font-bold leading-none text-white transition active:scale-[0.99]"
-                  style={{ backgroundColor: PGO_ORANGE_BTN }}
+                  style={{ backgroundColor: PGO_ORANGE }}
                 >
                   Save details
                 </button>

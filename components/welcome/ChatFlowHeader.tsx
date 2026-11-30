@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type RefObject } from "react";
+import { BRAND_PRIMARY } from "@/lib/brand-colors";
 import { PpGoMark } from "./PpGoMark";
 
 const STEPS = ["Route", "Parcel", "Price", "Pay"] as const;
@@ -71,7 +72,7 @@ interface HeaderProps {
 export function ChatFlowHeader({
   activeStep,
   onBack,
-  accentOrange = "#E8651A",
+  accentOrange = BRAND_PRIMARY,
   assistantTagline = "Your shipping assistant",
   assistantTaglineClassName = "text-[#2D7A4D]",
   hideProgress = false,
@@ -148,7 +149,7 @@ export function ChatFlowHeader({
 export function ChatFlowFooter({
   input,
   onInputChange,
-  accentOrange = "#E8651A",
+  accentOrange = BRAND_PRIMARY,
   onSubmitMessage,
   inputRef,
   submitEnabled,

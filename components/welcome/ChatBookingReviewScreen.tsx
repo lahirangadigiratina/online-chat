@@ -6,9 +6,9 @@ import {
   type ChatMessage,
 } from "./chatThread";
 import { ChatFlowHeader } from "./ChatFlowHeader";
+import { PGO_ORANGE } from "@/lib/brand-colors";
 import { BotReply, ChatScrollArea, ChatTranscript } from "./ChatTranscript";
 
-const PGO_ORANGE = "#C44717";
 const PGO_NAVY = "#0B1B32";
 
 function BotBubble({ children }: { children: ReactNode }) {
@@ -182,7 +182,7 @@ export function ChatBookingReviewScreen({
               onChange={(e) => setCoupon(e.target.value)}
               placeholder="Have a coupon code?"
               aria-label="Coupon code"
-              className="min-w-0 flex-1 rounded-full border border-neutral-200 bg-white px-4 py-3 text-[15px] text-[#0B1B32] outline-none placeholder:text-neutral-400 focus:border-[#C44717]"
+              className="min-w-0 flex-1 rounded-full border border-neutral-200 bg-white px-4 py-3 text-[15px] text-[#0B1B32] outline-none placeholder:text-neutral-400 focus:border-[#F25010]"
             />
             <button
               type="button"

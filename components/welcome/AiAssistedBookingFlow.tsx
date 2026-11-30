@@ -76,9 +76,9 @@ import {
   AiSenderContactFormWidget,
 } from "./AiContactFormWidget";
 import { PARCEL_PHOTO_SKIP_USER } from "./chatThread";
+import { PGO_ORANGE } from "@/lib/brand-colors";
 import { StartOverConfirmDialog } from "./StartOverConfirmDialog";
 
-const PGO_ORANGE = "#C44717";
 
 const SENDER_STEP_INTRO = `Let's move on to the next step. I'll just need a few details from you to get your parcel ready. 🚚
 
@@ -299,7 +299,7 @@ function QuickChip({
 }) {
   const style =
     variant === "accent"
-      ? "border-[#C44717] bg-[#FFF8F4] text-[#C44717]"
+      ? "border-[#F25010] bg-[#FFF5F0] text-[#F25010]"
       : "border-neutral-200 bg-white text-[#0B1B32]";
   return (
     <button
@@ -317,10 +317,10 @@ function NotifyRadioMark({ selected }: { selected: boolean }) {
   return (
     <span
       className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${
-        selected ? "border-[#C44717]" : "border-neutral-300"
+        selected ? "border-[#F25010]" : "border-neutral-300"
       }`}
     >
-      {selected ? <span className="h-2.5 w-2.5 rounded-full bg-[#C44717]" /> : null}
+      {selected ? <span className="h-2.5 w-2.5 rounded-full bg-[#F25010]" /> : null}
     </span>
   );
 }
@@ -346,7 +346,7 @@ function NotifyReceiverOption({
       disabled={disabled}
       onClick={onClick}
       className={`flex w-full items-start gap-3 rounded-2xl border bg-white p-4 text-left shadow-sm transition disabled:opacity-90 ${
-        selected ? "border-2 border-[#C44717] bg-[#FFF8F4]" : "border-neutral-200"
+        selected ? "border-2 border-[#F25010] bg-[#FFF5F0]" : "border-neutral-200"
       }`}
     >
       <NotifyRadioMark selected={!!selected} />
@@ -774,6 +774,8 @@ interface Props {
   initialStarter?: AiBookingStarter | null;
   initialComposerPrefill?: string | null;
   initialAutoSubmitMessage?: string | null;
+  /** Sandbox route: keep in-form cards editable instead of read-only lock. */
+  formsUnlockMode?: boolean;
 }
 
 export function AiAssistedBookingFlow({
@@ -782,6 +784,7 @@ export function AiAssistedBookingFlow({
   initialStarter = null,
   initialComposerPrefill = null,
   initialAutoSubmitMessage = null,
+  formsUnlockMode = false,
 }: Props) {
   const demoLine = useMemo(() => {
     if (!initialDemo) return null;
@@ -2900,7 +2903,7 @@ export function AiAssistedBookingFlow({
     if (!showPhase(anchor)) return null;
 
     if (anchor === "intake") {
-      const formLocked = !widgetsLive("intake");
+      const formLocked = formsUnlockMode ? false : !widgetsLive("intake");
       const showPackagingIntakeForm =
         intakePendingQuote?.kind === "packaging" && packagingIntakeFormRevealed;
       const showCostIntakeForm =
@@ -2920,16 +2923,27 @@ export function AiAssistedBookingFlow({
         <>
           {showIntakeForm ? (
             <AiIntakeFormWidget
-              locked={formLocked && !intakeFormEditable}
+              locked={formsUnlockMode ? false : formLocked && !intakeFormEditable}
               sizeId={intakeDraft.sizeId}
               valueText={intakeDraft.valueText}
               suburb={intakeDraft.suburb}
-              lockedSizeId={formLocked ? sizeId : null}
-              lockedValue={formLocked && valueNum > 0 ? valueNum : undefined}
-              lockedSuburb={formLocked ? suburb : undefined}
+              lockedSizeId={
+                formsUnlockMode || !formLocked ? null : sizeId
+              }
+              lockedValue={
+                formsUnlockMode || !formLocked || valueNum <= 0
+                  ? undefined
+                  : valueNum
+              }
+              lockedSuburb={formsUnlockMode || !formLocked ? undefined : suburb}
               onSizeIdChange={(id) => patchIntakeDraft({ sizeId: id })}
               onValueTextChange={(valueText) => patchIntakeDraft({ valueText })}
               onSuburbChange={(suburb) => patchIntakeDraft({ suburb })}
+              onContinue={
+                formsUnlockMode || !formLocked || intakeFormEditable
+                  ? () => submitDraft("")
+                  : undefined
+              }
             />
           ) : null}
           {intakePendingQuote?.kind === "cost" &&
@@ -3001,17 +3015,20 @@ export function AiAssistedBookingFlow({
             <AiSenderContactFormWidget
               draft={senderDraft}
               onChange={patchSenderDraft}
+              onContinue={() => submitDraft("")}
             />
-            <ActiveStepChips step="sender" className="mt-2" />
           </>
         );
       }
       if (senderLine) {
         return (
           <AiSenderContactFormWidget
-            locked
+            locked={!formsUnlockMode}
             draft={senderDraftFromLine(senderLine)}
-            onChange={() => {}}
+            onChange={formsUnlockMode ? patchSenderDraft : () => {}}
+            onContinue={
+              formsUnlockMode ? () => submitDraft("") : undefined
+            }
           />
         );
       }
@@ -3024,8 +3041,8 @@ export function AiAssistedBookingFlow({
             <AiReceiverContactFormWidget
               draft={receiverDraft}
               onChange={patchReceiverDraft}
+              onContinue={() => submitDraft("")}
             />
-            <ActiveStepChips step="receiver" className="mt-2" />
           </>
         );
       }
@@ -3036,9 +3053,12 @@ export function AiAssistedBookingFlow({
         };
         return (
           <AiReceiverContactFormWidget
-            locked
+            locked={!formsUnlockMode}
             draft={lockedDraft}
-            onChange={() => {}}
+            onChange={formsUnlockMode ? patchReceiverDraft : () => {}}
+            onContinue={
+              formsUnlockMode ? () => submitDraft("") : undefined
+            }
           />
         );
       }
@@ -3299,8 +3319,8 @@ export function AiAssistedBookingFlow({
                           embedded
                           draft={senderDraft}
                           onChange={patchSenderDraft}
+                          onContinue={() => submitDraft("")}
                         />
-                        <ActiveStepChips step="sender" className="mt-3" />
                       </>
                     ) : null}
                   </BotTurn>

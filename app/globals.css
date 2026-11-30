@@ -4,7 +4,7 @@
 
 @layer utilities {
   .checkbox-orange {
-    accent-color: #e4571a;
+    accent-color: var(--primary);
   }
 }
 
@@ -23,15 +23,25 @@ input[data-chat-field]:-webkit-autofill {
 }
 
 :root {
-  --brand-orange: #e8651a;
+  --primary: #f25010;
+  --primary-hover: #d4450e;
+  --primary-pressed: #b83b0c;
+  --primary-light: #fff5f0;
+  --link: #f25010;
+  --link-hover: #d4450e;
+  --brand-orange: #f25010;
   --brand-black: #0a0a0a;
-  --color-ppg-orange: #e85c00;
-  --color-ppg-orange-hover: #cf5200;
+  --color-ppg-orange: #f25010;
+  --color-ppg-orange-hover: #d4450e;
 }
 
 html,
 body {
   height: 100%;
+}
+
+html {
+  font-family: var(--font-plus-jakarta), system-ui, -apple-system, sans-serif;
 }
 
 body {
@@ -95,32 +105,73 @@ body {
   justify-content: center;
   border: none;
   border-radius: 9999px;
-  background-color: #e85c00;
+  background-color: var(--primary);
   color: #ffffff;
   font-size: 1rem;
   font-weight: 700;
   line-height: 1.25;
   cursor: pointer;
-  box-shadow: 0 4px 16px rgba(232, 92, 0, 0.35);
+  box-shadow: 0 4px 16px rgba(242, 80, 16, 0.35);
   -webkit-tap-highlight-color: transparent;
 }
 
 .welcome-get-started:hover {
-  background-color: #cf5200;
+  background-color: var(--primary-hover);
 }
 
 .welcome-get-started:active {
   transform: scale(0.99);
+  background-color: var(--primary-pressed);
 }
 
 .welcome-get-started:focus-visible {
-  outline: 2px solid #e85c00;
+  outline: 2px solid var(--primary);
   outline-offset: 2px;
+}
+
+.chat-form-continue {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1.25rem;
+  border: none;
+  border-radius: 9999px;
+  background-color: var(--primary);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.25;
+  padding: 0.875rem 1rem;
+  cursor: pointer;
+  box-shadow: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 0.15s ease,
+    opacity 0.15s ease;
+}
+
+.chat-form-continue:hover:not(:disabled) {
+  background-color: var(--primary-hover);
+}
+
+.chat-form-continue:active:not(:disabled) {
+  background-color: var(--primary-pressed);
+}
+
+.chat-form-continue:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.chat-form-continue:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
 }
 
 /** Flat pastel orange (compose landing + chat thread). */
 .app-pastel-orange-bg {
-  background-color: #ffedd5;
+  background-color: var(--primary-light);
   background-image: none;
 }
 

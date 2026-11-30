@@ -11,12 +11,13 @@ import {
   readReceiverContactFromForm,
   readSenderContactFromForm,
 } from "@/lib/ai-booking-parse";
+import { ChatFormContinueButton } from "./ChatFormContinueButton";
 
 const CONTACT_AUTOFILL_ANIMATION = "ppgo-contact-autofill-start";
 
 const FIELD_SHELL_IDLE =
   "rounded-xl border-2 border-neutral-200 bg-white transition-[border-color] duration-150";
-const FIELD_SHELL_FOCUS = "focus-within:border-[#C44717]";
+const FIELD_SHELL_FOCUS = "focus-within:border-[#F25010]";
 const FIELD_SHELL_LOCKED = "rounded-xl border-2 border-neutral-200 bg-white";
 const FIELD_INPUT =
   "min-w-0 flex-1 bg-transparent text-[15px] font-bold text-[#0B1B32] outline-none placeholder:font-medium placeholder:text-neutral-400";
@@ -217,11 +218,13 @@ export function AiSenderContactFormWidget({
   draft,
   onChange,
   embedded,
+  onContinue,
 }: {
   locked?: boolean;
   draft: SenderContactDraft;
   onChange: (patch: Partial<SenderContactDraft>) => void;
   embedded?: boolean;
+  onContinue?: () => void;
 }) {
   const { bindForm, flushFromDom, flushFromDomSync } = useContactFormDomSync(
     locked,
@@ -346,6 +349,15 @@ export function AiSenderContactFormWidget({
           </FieldFrame>
         </FormSection>
       ) : null}
+
+      {!locked && onContinue ? (
+        <ChatFormContinueButton
+          onClick={() => {
+            flushFromDom();
+            onContinue();
+          }}
+        />
+      ) : null}
     </form>
   );
 }
@@ -354,10 +366,12 @@ export function AiReceiverContactFormWidget({
   locked,
   draft,
   onChange,
+  onContinue,
 }: {
   locked?: boolean;
   draft: ReceiverContactDraft;
   onChange: (patch: Partial<ReceiverContactDraft>) => void;
+  onContinue?: () => void;
 }) {
   const { bindForm, flushFromDom, flushFromDomSync } = useContactFormDomSync(
     locked,
@@ -506,6 +520,15 @@ export function AiReceiverContactFormWidget({
             )}
           </FieldFrame>
         </FormSection>
+      ) : null}
+
+      {!locked && onContinue ? (
+        <ChatFormContinueButton
+          onClick={() => {
+            flushFromDom();
+            onContinue();
+          }}
+        />
       ) : null}
     </form>
   );

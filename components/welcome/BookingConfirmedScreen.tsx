@@ -6,10 +6,10 @@ import {
   type ChatMessage,
 } from "./chatThread";
 import { ChatFlowHeader } from "./ChatFlowHeader";
+import { PGO_ORANGE } from "@/lib/brand-colors";
 import { ChatScrollArea, ChatTranscript } from "./ChatTranscript";
 import { bookingEmailFollowUp } from "./bookingEmailCopy";
 
-const PGO_ORANGE = "#C44717";
 const PGO_NAVY = "#0B1B32";
 
 function BotBubble({ children }: { children: React.ReactNode }) {
@@ -92,7 +92,7 @@ export function BookingConfirmedScreen({
               <p
                 className={`mt-1 text-[15px] font-bold ${
                   details.infoPrimaryAccent
-                    ? "text-[#C44717]"
+                    ? "text-[#F25010]"
                     : "text-[#0B1B32]"
                 }`}
               >

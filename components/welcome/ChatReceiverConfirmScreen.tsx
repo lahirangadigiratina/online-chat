@@ -8,9 +8,9 @@ import {
   type ParsedReceiverDetails,
 } from "./chatThread";
 import { BotReply, ChatScrollArea, ChatTranscript } from "./ChatTranscript";
+import { PGO_ORANGE } from "@/lib/brand-colors";
 
 /** Mock palette for PGo chat screens */
-const PGO_ORANGE = "#C44717";
 
 interface Props {
   onBack: () => void;
@@ -110,8 +110,8 @@ function FormField({
         onChange={(e) => onChange(e.target.value)}
         className={`w-full rounded-xl border bg-white px-3.5 py-3 text-[15px] text-[#0B1B32] outline-none placeholder:text-neutral-400 ${
           highlighted
-            ? "border-2 border-[#C44717]"
-            : "border border-neutral-200 focus:border-[#C44717] focus:ring-2 focus:ring-[#C44717]/12"
+            ? "border-2 border-[#F25010]"
+            : "border border-neutral-200 focus:border-[#F25010] focus:ring-2 focus:ring-[#F25010]/12"
         }`}
       />
     </label>

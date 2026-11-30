@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef } from "react";
+import { BRAND_PRIMARY } from "@/lib/brand-colors";
 
 const PHOTO_TIPS = [
   "Whole parcel in the frame",
@@ -37,7 +38,7 @@ function CameraIcon() {
       viewBox="0 0 24 24"
       fill="none"
       aria-hidden
-      className="text-[#C44717]"
+      className="text-[#F25010]"
     >
       <path
         d="M4 8h4l2-2h4l2 2h4v11H4V8z"
@@ -51,7 +52,7 @@ function CameraIcon() {
 }
 
 export function ParcelPhotoStepCard({
-  accentOrange = "#C44717",
+  accentOrange = BRAND_PRIMARY,
   disabled,
   onPhotoAdded,
   onSkip,

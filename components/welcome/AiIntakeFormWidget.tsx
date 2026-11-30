@@ -5,11 +5,12 @@ import {
   AI_SIZE_OPTIONS,
   type AiSizeId,
 } from "@/lib/ai-booking-recommendations";
+import { ChatFormContinueButton } from "./ChatFormContinueButton";
 
 const INTAKE_FIELD_SHELL_IDLE =
   "rounded-xl border-2 border-neutral-200 bg-white transition-[border-color] duration-150";
 const INTAKE_FIELD_SHELL_FOCUS =
-  "focus-within:border-[#C44717]";
+  "focus-within:border-[#F25010]";
 const INTAKE_FIELD_SHELL_LOCKED = "rounded-xl border-2 border-neutral-200 bg-white";
 const INTAKE_FIELD_INPUT =
   "min-w-0 flex-1 bg-transparent text-[15px] font-bold text-[#0B1B32] outline-none";
@@ -107,6 +108,7 @@ export function AiIntakeFormWidget({
   onSizeIdChange,
   onValueTextChange,
   onSuburbChange,
+  onContinue,
 }: {
   locked?: boolean;
   sizeId: AiSizeId | null;
@@ -118,6 +120,7 @@ export function AiIntakeFormWidget({
   onSizeIdChange: (id: AiSizeId) => void;
   onValueTextChange: (value: string) => void;
   onSuburbChange: (suburb: string) => void;
+  onContinue?: () => void;
 }) {
   const [sizeHelpOpen, setSizeHelpOpen] = useState(false);
 
@@ -161,7 +164,7 @@ export function AiIntakeFormWidget({
             <button
               type="button"
               onClick={handleHelpChoose}
-              className="text-[13px] font-bold text-[#C44717]"
+              className="text-[13px] font-bold text-[#F25010]"
               aria-expanded={sizeHelpOpen}
             >
               {sizeHelpOpen ? "Hide guide" : "Help me choose"}
@@ -190,7 +193,7 @@ export function AiIntakeFormWidget({
                       onClick={() => selectSize(size.id)}
                       className={`flex w-full items-start gap-2 rounded-lg border-2 bg-white px-3 py-2.5 text-left transition active:scale-[0.99] ${
                         displaySizeId === size.id
-                          ? "border-[#C44717] bg-[#FFF8F4]"
+                          ? "border-[#F25010] bg-[#FFF5F0]"
                           : "border-transparent"
                       }`}
                     >
@@ -203,7 +206,7 @@ export function AiIntakeFormWidget({
                             {size.dims} · {sizeLimitLabel(size.limit)}
                           </span>
                           {suggested ? (
-                            <span className="rounded-full bg-[#FFF0E8] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#C44717]">
+                            <span className="rounded-full bg-[#FFF5F0] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#F25010]">
                               Suggested
                             </span>
                           ) : null}
@@ -231,7 +234,7 @@ export function AiIntakeFormWidget({
                 onClick={() => selectSize(size.id)}
                 className={`rounded-xl border-2 px-1.5 py-2.5 text-center transition active:scale-[0.99] disabled:cursor-default ${
                   selected
-                    ? "border-[#C44717] bg-[#FFF8F4] shadow-sm"
+                    ? "border-[#F25010] bg-[#FFF5F0] shadow-sm"
                     : "border-neutral-200 bg-white"
                 }`}
               >
@@ -285,6 +288,10 @@ export function AiIntakeFormWidget({
           )}
         </IntakeFieldFrame>
       </IntakeFormSection>
+
+      {!locked && onContinue ? (
+        <ChatFormContinueButton onClick={onContinue} />
+      ) : null}
     </div>
   );
 }

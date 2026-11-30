@@ -93,7 +93,7 @@ export function AiBookingConfirmedPanel({
           </p>
           <p
             className={`mt-1 text-[15px] font-bold ${
-              details.infoPrimaryAccent ? "text-[#C44717]" : "text-[#0B1B32]"
+              details.infoPrimaryAccent ? "text-[#F25010]" : "text-[#0B1B32]"
             }`}
           >
             {details.infoPrimary}

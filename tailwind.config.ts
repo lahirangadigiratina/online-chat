@@ -10,14 +10,30 @@ const config: Config = {
     extend: {
       colors: {
         brand: {
-          orange: "#E8651A",
+          orange: "#F25010",
           black: "#0A0A0A",
         },
-        "ppg-orange": "#e85c00",
-        "ppg-orange-hover": "#cf5200",
+        primary: {
+          DEFAULT: "#F25010",
+          hover: "#D4450E",
+          pressed: "#B83B0C",
+          light: "#FFF5F0",
+        },
+        link: {
+          DEFAULT: "#F25010",
+          hover: "#D4450E",
+        },
+        "ppg-orange": "#F25010",
+        "ppg-orange-hover": "#D4450E",
       },
       fontFamily: {
-        sans: ["var(--font-inter)", "Inter", "system-ui", "sans-serif"],
+        sans: [
+          "var(--font-plus-jakarta)",
+          "Plus Jakarta Sans",
+          "system-ui",
+          "-apple-system",
+          "sans-serif",
+        ],
       },
       keyframes: {
         heroBob: {

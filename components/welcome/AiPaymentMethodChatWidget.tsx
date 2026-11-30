@@ -23,8 +23,8 @@ function StoreIcon() {
 function RadioMark({ selected }: { selected: boolean }) {
   if (selected) {
     return (
-      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 border-[#C44717]">
-        <span className="h-2.5 w-2.5 rounded-full bg-[#C44717]" />
+      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 border-[#F25010]">
+        <span className="h-2.5 w-2.5 rounded-full bg-[#F25010]" />
       </span>
     );
   }
@@ -98,7 +98,7 @@ export function AiPaymentMethodChatWidget({
         <div
           className={`w-full rounded-2xl border bg-white transition ${
             selected === "online"
-              ? "border-2 border-[#C44717] bg-[#FFF8F4]"
+              ? "border-2 border-[#F25010] bg-[#FFF5F0]"
               : "border-neutral-200"
           }`}
         >
@@ -110,7 +110,7 @@ export function AiPaymentMethodChatWidget({
           >
             <span
               className={
-                selected === "online" ? "text-[#C44717]" : "text-neutral-400"
+                selected === "online" ? "text-[#F25010]" : "text-neutral-400"
               }
             >
               <OnlineIcon />
@@ -143,13 +143,13 @@ export function AiPaymentMethodChatWidget({
           onClick={onSelectInStore}
           className={`flex w-full items-center gap-3 rounded-2xl border bg-white p-4 text-left transition disabled:opacity-50 ${
             selected === "instore"
-              ? "border-2 border-[#C44717] bg-[#FFF8F4]"
+              ? "border-2 border-[#F25010] bg-[#FFF5F0]"
               : "border-neutral-200"
           }`}
         >
           <span
             className={
-              selected === "instore" ? "text-[#C44717]" : "text-neutral-400"
+              selected === "instore" ? "text-[#F25010]" : "text-neutral-400"
             }
           >
             <StoreIcon />

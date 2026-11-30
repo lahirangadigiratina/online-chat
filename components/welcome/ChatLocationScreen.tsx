@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 import { ChatFlowFooter, ChatFlowHeader } from "./ChatFlowHeader";
 import { BotReply, ChatScrollArea } from "./ChatTranscript";
 import { LocationPermissionDialog } from "./LocationPermissionDialog";
+import { BRAND_PRIMARY } from "@/lib/brand-colors";
 
 interface Props {
   onBack: () => void;
@@ -36,10 +37,10 @@ function MapPinIcon() {
     <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden>
       <path
         d="M12 21s7-4.5 7-11a7 7 0 10-14 0c0 6.5 7 11 7 11z"
-        stroke="#C44717"
+        stroke="#F25010"
         strokeWidth="2"
       />
-      <circle cx="12" cy="10" r="2.5" fill="#C44717" />
+      <circle cx="12" cy="10" r="2.5" fill="#F25010" />
     </svg>
   );
 }
@@ -74,10 +75,10 @@ function SettingsIcon() {
 function CrosshairIcon() {
   return (
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden>
-      <circle cx="12" cy="12" r="3" stroke="#C44717" strokeWidth="1.75" />
+      <circle cx="12" cy="12" r="3" stroke="#F25010" strokeWidth="1.75" />
       <path
         d="M12 2v4M12 18v4M2 12h4M18 12h4"
-        stroke="#C44717"
+        stroke="#F25010"
         strokeWidth="1.75"
         strokeLinecap="round"
       />
@@ -135,7 +136,7 @@ function SuburbSuggestionsPanel({
       <button
         type="button"
         onClick={onUseCurrentLocation}
-        className="flex w-full items-center gap-3 border-t border-neutral-100 px-4 py-3.5 text-left text-[15px] font-medium text-[#C44717] transition active:bg-neutral-50"
+        className="flex w-full items-center gap-3 border-t border-neutral-100 px-4 py-3.5 text-left text-[15px] font-medium text-[#F25010] transition active:bg-neutral-50"
       >
         <CrosshairIcon />
         Use my current location
@@ -200,7 +201,7 @@ function SuburbSearchFooter({
 }
 
 export function ChatLocationScreen({ onBack, onContinue }: Props) {
-  const accentOrange = "#E8651A";
+  const accentOrange = BRAND_PRIMARY;
   const [phase, setPhase] = useState<LocationPhase>("ask");
   const [input, setInput] = useState("");
   const [suburbQuery, setSuburbQuery] = useState("Parram");

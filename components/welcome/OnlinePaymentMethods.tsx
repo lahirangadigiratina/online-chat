@@ -28,8 +28,8 @@ function WalletIcon({ label }: { label: string }) {
 function RadioMark({ selected }: { selected: boolean }) {
   if (selected) {
     return (
-      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 border-[#C44717]">
-        <span className="h-2.5 w-2.5 rounded-full bg-[#C44717]" />
+      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 border-[#F25010]">
+        <span className="h-2.5 w-2.5 rounded-full bg-[#F25010]" />
       </span>
     );
   }
@@ -73,12 +73,12 @@ export function OnlinePaymentSubOptions({
         onClick={onSelectCard}
         className={`flex w-full items-center gap-3 rounded-xl border bg-white text-left transition disabled:opacity-50 ${rowPad} ${
           selected === "card"
-            ? "border-2 border-[#C44717] bg-[#FFF8F4]"
+            ? "border-2 border-[#F25010] bg-[#FFF5F0]"
             : "border-neutral-200"
         }`}
       >
         <span
-          className={selected === "card" ? "text-[#C44717]" : "text-neutral-400"}
+          className={selected === "card" ? "text-[#F25010]" : "text-neutral-400"}
         >
           <CardIcon />
         </span>

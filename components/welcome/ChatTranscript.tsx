@@ -48,7 +48,7 @@ export function UserBubble({
           type="button"
           onClick={onEdit}
           aria-label={editLabel}
-          className="mb-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#F6D0BC] bg-[#FFF8F4] text-[#C44717] shadow-sm transition hover:border-[#E4571A] hover:bg-[#FFF3EC] active:scale-[0.98]"
+          className="mb-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-primary/40 bg-primary-light text-primary shadow-sm transition hover:border-primary hover:bg-primary-light active:scale-[0.98]"
         >
           <UserBubbleEditIcon />
         </button>

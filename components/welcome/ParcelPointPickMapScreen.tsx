@@ -6,8 +6,8 @@ import {
   parcelPointDistanceLine,
   type ParcelPointLocationOption,
 } from "./chatThread";
+import { PGO_ORANGE } from "@/lib/brand-colors";
 
-const PGO_ORANGE = "#C44717";
 
 interface Props {
   onBack: () => void;
@@ -75,7 +75,7 @@ function TeardropPin({
         fill="white"
         fontSize="14"
         fontWeight="700"
-        fontFamily="system-ui, sans-serif"
+        fontFamily='"Plus Jakarta Sans", system-ui, -apple-system, sans-serif'
       >
         {number}
       </text>

@@ -14,8 +14,8 @@ import {
   type ChatMessage,
   type ParcelSizeId,
 } from "./chatThread";
+import { PGO_ORANGE } from "@/lib/brand-colors";
 
-const PGO_ORANGE = "#C44717";
 
 const SIZES = [
   {
@@ -74,7 +74,7 @@ function SizeLineIcon({
   type: (typeof SIZES)[number]["icon"];
   active?: boolean;
 }) {
-  const stroke = active ? "#C44717" : "#0B1B32";
+  const stroke = active ? "#F25010" : "#0B1B32";
   const common = {
     width: 24,
     height: 24,
@@ -145,7 +145,7 @@ function ParcelBoxIcon({ size }: { size?: "sm" | "md" | "lg" | "xl" }) {
       viewBox="0 0 28 24"
       fill="none"
       aria-hidden
-      className="shrink-0 text-[#C44717]"
+      className="shrink-0 text-[#F25010]"
       style={{ transform: `scale(${scale})`, transformOrigin: "left center" }}
     >
       <path
@@ -194,7 +194,7 @@ function CameraIcon() {
       viewBox="0 0 24 24"
       fill="none"
       aria-hidden
-      className="text-[#C44717]"
+      className="text-[#F25010]"
     >
       <path
         d="M4 8h4l2-2h4l2 2h4v11H4V8z"
@@ -210,8 +210,8 @@ function CameraIcon() {
 function RadioMark({ selected }: { selected: boolean }) {
   if (selected) {
     return (
-      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 border-[#C44717]">
-        <span className="h-2.5 w-2.5 rounded-full bg-[#C44717]" />
+      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 border-[#F25010]">
+        <span className="h-2.5 w-2.5 rounded-full bg-[#F25010]" />
       </span>
     );
   }
@@ -478,7 +478,7 @@ export function ChatParcelScreen({
                   </h2>
                   <button
                     type="button"
-                    className="shrink-0 text-right text-[13px] font-semibold text-[#C44717] underline underline-offset-2"
+                    className="shrink-0 text-right text-[13px] font-semibold text-[#F25010] underline underline-offset-2"
                   >
                     Prohibited or dangerous goods?
                   </button>
@@ -493,7 +493,7 @@ export function ChatParcelScreen({
                         onClick={() => selectCategory(cat)}
                         className={`inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-[15px] transition ${
                           selected
-                            ? "border-2 border-[#C44717] bg-[#FFF8F4] font-bold text-[#0B1B32]"
+                            ? "border-2 border-[#F25010] bg-[#FFF5F0] font-bold text-[#0B1B32]"
                             : "border border-neutral-200 bg-white font-medium text-[#0B1B32]"
                         }`}
                       >
@@ -519,12 +519,12 @@ export function ChatParcelScreen({
                     onClick={() => selectSize(size.id)}
                     className={`relative flex flex-col items-center rounded-2xl border px-3 py-4 text-center shadow-sm transition ${
                       selected
-                        ? "border-2 border-[#C44717] bg-[#FFF8F4]"
+                        ? "border-2 border-[#F25010] bg-[#FFF5F0]"
                         : "border border-neutral-200 bg-white"
                     }`}
                   >
                     {size.id === sizeSuggestion ? (
-                      <span className="absolute right-2 top-2 rounded-full bg-[#C44717] px-2.5 py-0.5 text-[10px] font-semibold text-white">
+                      <span className="absolute right-2 top-2 rounded-full bg-[#F25010] px-2.5 py-0.5 text-[10px] font-semibold text-white">
                         PPGo&apos;s pick
                       </span>
                     ) : null}
@@ -631,7 +631,7 @@ export function ChatParcelScreen({
                   onClick={() => selectPackaging("add")}
                   className={`flex w-full items-center gap-3 rounded-2xl border p-4 text-left transition ${
                     packaging === "add"
-                      ? "border-2 border-[#C44717] bg-[#FFF8F4]"
+                      ? "border-2 border-[#F25010] bg-[#FFF5F0]"
                       : "border border-neutral-200 bg-white"
                   }`}
                 >
@@ -653,7 +653,7 @@ export function ChatParcelScreen({
                   onClick={() => selectPackaging("packed")}
                   className={`flex w-full items-center gap-3 rounded-2xl border p-4 text-left transition ${
                     packaging === "packed"
-                      ? "border-2 border-[#C44717] bg-[#FFF8F4]"
+                      ? "border-2 border-[#F25010] bg-[#FFF5F0]"
                       : "border border-neutral-200 bg-white"
                   }`}
                 >

@@ -1,5 +1,7 @@
 "use client";
 
+import { BRAND_PRIMARY } from "@/lib/brand-colors";
+
 interface Props {
   open: boolean;
   onConfirm: () => void;
@@ -11,7 +13,7 @@ export function StartOverConfirmDialog({
   open,
   onConfirm,
   onCancel,
-  accentOrange = "#C44717",
+  accentOrange = BRAND_PRIMARY,
 }: Props) {
   if (!open) return null;
 

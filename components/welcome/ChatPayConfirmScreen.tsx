@@ -6,10 +6,10 @@ import {
   type ChatMessage,
 } from "./chatThread";
 import { ChatFlowFooter, ChatFlowHeader } from "./ChatFlowHeader";
+import { PGO_ORANGE } from "@/lib/brand-colors";
 import { BotReply, ChatScrollArea, ChatTranscript } from "./ChatTranscript";
 import { PaymentMethodSheet } from "./PaymentMethodSheet";
 
-const PGO_ORANGE = "#C44717";
 
 function BotBubble({
   children,
@@ -96,7 +96,7 @@ export function ChatPayConfirmScreen({
   const termsCard = (locked: boolean) => (
     <div
       className={`flex w-full items-start gap-3 rounded-2xl border bg-white p-4 shadow-sm ${
-        locked ? "border-2 border-[#C44717]" : "border-neutral-200"
+        locked ? "border-2 border-[#F25010]" : "border-neutral-200"
       }`}
     >
       <CircleMark selected={locked} />
@@ -104,14 +104,14 @@ export function ChatPayConfirmScreen({
         I agree to the{" "}
         <a
           href="#terms"
-          className="font-semibold text-[#C44717] underline underline-offset-2"
+          className="font-semibold text-[#F25010] underline underline-offset-2"
         >
           Terms &amp; Conditions
         </a>{" "}
         and{" "}
         <a
           href="#privacy"
-          className="font-semibold text-[#C44717] underline underline-offset-2"
+          className="font-semibold text-[#F25010] underline underline-offset-2"
         >
           Privacy Policy
         </a>
@@ -123,7 +123,7 @@ export function ChatPayConfirmScreen({
   const dangerousGoodsCard = (locked: boolean) => (
     <div
       className={`flex w-full items-start gap-3 rounded-2xl border bg-white p-4 shadow-sm ${
-        locked ? "border-2 border-[#C44717]" : "border-neutral-200"
+        locked ? "border-2 border-[#F25010]" : "border-neutral-200"
       }`}
     >
       <CircleMark selected={locked} />
@@ -155,14 +155,14 @@ export function ChatPayConfirmScreen({
             Almost there — before you pay, please confirm both: you agree to our{" "}
             <a
               href="#terms"
-              className="font-semibold text-[#C44717] underline underline-offset-2"
+              className="font-semibold text-[#F25010] underline underline-offset-2"
             >
               Terms &amp; Conditions
             </a>{" "}
             and{" "}
             <a
               href="#privacy"
-              className="font-semibold text-[#C44717] underline underline-offset-2"
+              className="font-semibold text-[#F25010] underline underline-offset-2"
             >
               Privacy Policy
             </a>
@@ -194,7 +194,7 @@ export function ChatPayConfirmScreen({
                 <button
                   type="button"
                   onClick={() => setDangerousStep("contains")}
-                  className="rounded-full border border-[#C44717] bg-white py-3 text-[15px] font-bold text-[#0B1B32] transition active:scale-[0.99]"
+                  className="rounded-full border border-[#F25010] bg-white py-3 text-[15px] font-bold text-[#0B1B32] transition active:scale-[0.99]"
                 >
                   It does contain some
                 </button>
@@ -210,14 +210,14 @@ export function ChatPayConfirmScreen({
                 agreement to the{" "}
                 <a
                   href="#terms"
-                  className="font-semibold text-[#C44717] underline underline-offset-2"
+                  className="font-semibold text-[#F25010] underline underline-offset-2"
                 >
                   Terms &amp; Conditions
                 </a>{" "}
                 and{" "}
                 <a
                   href="#privacy"
-                  className="font-semibold text-[#C44717] underline underline-offset-2"
+                  className="font-semibold text-[#F25010] underline underline-offset-2"
                 >
                   Privacy Policy
                 </a>

@@ -5,8 +5,8 @@ import {
   OnlinePaymentSubOptions,
   type OnlinePaySubMethod,
 } from "./OnlinePaymentMethods";
+import { PGO_ORANGE } from "@/lib/brand-colors";
 
-const PGO_ORANGE = "#C44717";
 
 type PayMethod = "card" | "store";
 
@@ -79,8 +79,8 @@ function LockIcon() {
 function RadioMark({ selected }: { selected: boolean }) {
   if (selected) {
     return (
-      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 border-[#C44717]">
-        <span className="h-2.5 w-2.5 rounded-full bg-[#C44717]" />
+      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 border-[#F25010]">
+        <span className="h-2.5 w-2.5 rounded-full bg-[#F25010]" />
       </span>
     );
   }
@@ -158,7 +158,7 @@ export function PaymentMethodSheet({
           <div
             className={`w-full rounded-2xl border transition ${
               method === "card"
-                ? "border-2 border-[#C44717] bg-[#FFF8F4]"
+                ? "border-2 border-[#F25010] bg-[#FFF5F0]"
                 : "border border-neutral-200 bg-white"
             }`}
           >
@@ -172,7 +172,7 @@ export function PaymentMethodSheet({
             >
               <span
                 className={
-                  method === "card" ? "text-[#C44717]" : "text-neutral-400"
+                  method === "card" ? "text-[#F25010]" : "text-neutral-400"
                 }
               >
                 <CardIcon />
@@ -203,13 +203,13 @@ export function PaymentMethodSheet({
             onClick={() => setMethod("store")}
             className={`flex w-full items-center gap-3 rounded-2xl border p-4 text-left transition ${
               method === "store"
-                ? "border-2 border-[#C44717] bg-[#FFF8F4]"
+                ? "border-2 border-[#F25010] bg-[#FFF5F0]"
                 : "border border-neutral-200 bg-white"
             }`}
           >
             <span
               className={
-                method === "store" ? "text-[#C44717]" : "text-neutral-400"
+                method === "store" ? "text-[#F25010]" : "text-neutral-400"
               }
             >
               <StoreIcon />

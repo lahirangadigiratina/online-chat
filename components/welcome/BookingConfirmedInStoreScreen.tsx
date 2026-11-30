@@ -6,10 +6,10 @@ import {
   type ChatMessage,
 } from "./chatThread";
 import { ChatFlowHeader } from "./ChatFlowHeader";
+import { PGO_ORANGE } from "@/lib/brand-colors";
 import { ChatScrollArea, ChatTranscript } from "./ChatTranscript";
 import { bookingEmailFollowUp } from "./bookingEmailCopy";
 
-const PGO_ORANGE = "#C44717";
 const PGO_NAVY = "#0B1B32";
 
 function BotBubble({ children }: { children: React.ReactNode }) {
@@ -106,7 +106,7 @@ export function BookingConfirmedInStoreScreen({
               <p className="text-[11px] font-bold uppercase tracking-wide text-neutral-500">
                 {details.infoSectionTitle}
               </p>
-              <p className="mt-1 text-[15px] font-bold text-[#C44717]">
+              <p className="mt-1 text-[15px] font-bold text-[#F25010]">
                 {details.infoPrimary}
               </p>
               <p className="mt-0.5 text-sm text-neutral-600">

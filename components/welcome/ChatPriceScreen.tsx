@@ -26,8 +26,8 @@ import {
   type PriceDeliveryChoice,
 } from "./chatThread";
 import { ParcelPointPickMapScreen } from "./ParcelPointPickMapScreen";
+import { PGO_ORANGE } from "@/lib/brand-colors";
 
-const PGO_ORANGE = "#C44717";
 
 type PricePhase = "delivery" | "parcelpoint" | "worth" | "extras";
 type ParcelPointPickMode = "default" | "awaitSuburb" | "suburbResults";
@@ -48,7 +48,7 @@ const NOTIFY_INPUT_LINES = {
 
 function CheckCircle() {
   return (
-    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#C44717] text-white">
+    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#F25010] text-white">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden>
         <path
           d="M5 12l4 4 10-10"
@@ -167,8 +167,8 @@ function LocationPinIcon({ active }: { active?: boolean }) {
 function RadioMark({ selected }: { selected: boolean }) {
   if (selected) {
     return (
-      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 border-[#C44717]">
-        <span className="h-2.5 w-2.5 rounded-full bg-[#C44717]" />
+      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 border-[#F25010]">
+        <span className="h-2.5 w-2.5 rounded-full bg-[#F25010]" />
       </span>
     );
   }
@@ -447,7 +447,7 @@ export function ChatPriceScreen({
             onClick={() => selectParcelPoint(location.id, locations)}
             className={`flex w-full items-center gap-3 rounded-2xl border p-4 text-left transition ${
               selected
-                ? "border-2 border-[#C44717] bg-[#FFF8F4]"
+                ? "border-2 border-[#F25010] bg-[#FFF5F0]"
                 : "border border-neutral-200 bg-white"
             }`}
           >
@@ -522,14 +522,14 @@ export function ChatPriceScreen({
                         <button
                           type="button"
                           onClick={() => setParcelPointMapOpen(true)}
-                          className="rounded-full border border-[#C44717] bg-white py-3 text-[14px] font-bold text-[#C44717]"
+                          className="rounded-full border border-[#F25010] bg-white py-3 text-[14px] font-bold text-[#F25010]"
                         >
                           Show on map
                         </button>
                         <button
                           type="button"
                           onClick={startSuburbSearch}
-                          className="rounded-full border border-[#C44717] bg-white py-3 text-[14px] font-bold text-[#C44717]"
+                          className="rounded-full border border-[#F25010] bg-white py-3 text-[14px] font-bold text-[#F25010]"
                         >
                           Search another suburb
                         </button>
@@ -565,14 +565,14 @@ export function ChatPriceScreen({
                             <button
                               type="button"
                               onClick={() => setParcelPointMapOpen(true)}
-                              className="rounded-full border border-[#C44717] bg-white py-3 text-[14px] font-bold text-[#C44717]"
+                              className="rounded-full border border-[#F25010] bg-white py-3 text-[14px] font-bold text-[#F25010]"
                             >
                               Show on map
                             </button>
                             <button
                               type="button"
                               onClick={startSuburbSearch}
-                              className="rounded-full border border-[#C44717] bg-white py-3 text-[14px] font-bold text-[#C44717]"
+                              className="rounded-full border border-[#F25010] bg-white py-3 text-[14px] font-bold text-[#F25010]"
                             >
                               Try another suburb
                             </button>
@@ -596,7 +596,7 @@ export function ChatPriceScreen({
                   onClick={() => selectDelivery("door")}
                   className={`w-full rounded-2xl border p-4 text-left transition ${
                     delivery === "door"
-                      ? "border-2 border-[#C44717] bg-[#FFF8F4]"
+                      ? "border-2 border-[#F25010] bg-[#FFF5F0]"
                       : "border border-neutral-200 bg-white"
                   }`}
                 >
@@ -633,7 +633,7 @@ export function ChatPriceScreen({
                   onClick={() => selectDelivery("parcelpoint")}
                   className={`w-full rounded-2xl border p-4 text-left transition ${
                     delivery === "parcelpoint"
-                      ? "border-2 border-[#C44717] bg-[#FFF8F4]"
+                      ? "border-2 border-[#F25010] bg-[#FFF5F0]"
                       : "border border-neutral-200 bg-white"
                   }`}
                 >
@@ -670,7 +670,7 @@ export function ChatPriceScreen({
                       onClick={() => selectSignature("yes")}
                       className={`flex w-full items-center gap-3 rounded-2xl border p-4 text-left transition ${
                         signature === "yes"
-                          ? "border-2 border-[#C44717] bg-[#FFF8F4]"
+                          ? "border-2 border-[#F25010] bg-[#FFF5F0]"
                           : "border border-neutral-200 bg-white"
                       }`}
                     >
@@ -692,7 +692,7 @@ export function ChatPriceScreen({
                       onClick={() => selectSignature("no")}
                       className={`flex w-full items-center gap-3 rounded-2xl border p-4 text-left transition ${
                         signature === "no"
-                          ? "border-2 border-[#C44717] bg-[#FFF8F4]"
+                          ? "border-2 border-[#F25010] bg-[#FFF5F0]"
                           : "border border-neutral-200 bg-white"
                       }`}
                     >
@@ -720,7 +720,7 @@ export function ChatPriceScreen({
                     onClick={() => selectNotify("yes")}
                     className={`flex w-full items-center gap-3 rounded-2xl border p-4 text-left transition ${
                       notify === "yes"
-                        ? "border-2 border-[#C44717] bg-[#FFF8F4]"
+                        ? "border-2 border-[#F25010] bg-[#FFF5F0]"
                         : "border border-neutral-200 bg-white"
                     }`}
                   >
@@ -742,7 +742,7 @@ export function ChatPriceScreen({
                     onClick={() => selectNotify("no")}
                     className={`flex w-full items-center gap-3 rounded-2xl border p-4 text-left transition ${
                       notify === "no"
-                        ? "border-2 border-[#C44717] bg-[#FFF8F4]"
+                        ? "border-2 border-[#F25010] bg-[#FFF5F0]"
                         : "border border-neutral-200 bg-white"
                     }`}
                   >

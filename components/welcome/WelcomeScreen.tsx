@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { ChatLocationScreen } from "./ChatLocationScreen";
 import { ChatReceiverConfirmScreen } from "./ChatReceiverConfirmScreen";
 import {
@@ -15,6 +15,11 @@ import {
 import { ChatRouteScreen } from "./ChatRouteScreen";
 import { VoiceTalkScreen, VOICE_DEMO_TRANSCRIPT } from "./VoiceTalkScreen";
 import type { AiBookingDemo, AiBookingStarter } from "@/lib/ai-booking-recommendations";
+import {
+  ManualPaymentSection,
+  type ManualCounterTender,
+  type ManualPaymentChannel,
+} from "./ManualPaymentSection";
 
 /** Placeholder — marketing to supply final QR / first-visit hook. */
 const WELCOME_PARCEL_INTRO =
@@ -93,6 +98,7 @@ function OptionCard({
   icon,
   tone,
   recommended,
+  comingSoon,
   onClick,
 }: {
   title: string;
@@ -100,16 +106,17 @@ function OptionCard({
   icon: ReactNode;
   tone: "voice" | "prompt" | "manual";
   recommended?: boolean;
-  onClick: () => void;
+  comingSoon?: boolean;
+  onClick?: () => void;
 }) {
   const toneClass = {
-    voice: "bg-[#E4571A] text-white",
+    voice: "bg-[#F25010] text-white",
     prompt: "bg-[#FDE8DC] text-[#0B1B32]",
     manual: "bg-[#0E1726] text-white",
   }[tone];
   const iconClass = {
     voice: "bg-white/20 text-white",
-    prompt: "bg-[#F6D0BC] text-[#0B1B32]",
+    prompt: "bg-primary/20 text-[#0B1B32]",
     manual: "bg-white/10 text-white",
   }[tone];
   const arrowClass = {
@@ -123,10 +130,36 @@ function OptionCard({
     manual: "text-white/75",
   }[tone];
   const recommendedBadgeClass = {
-    voice: "text-[#E4571A]",
+    voice: "text-[#F25010]",
     prompt: "text-[#0B1B32]",
-    manual: "text-[#E4571A]",
+    manual: "text-[#F25010]",
   }[tone];
+
+  if (comingSoon) {
+    return (
+      <div
+        className="relative w-full cursor-not-allowed rounded-[1.75rem] border border-neutral-200 bg-neutral-100 px-5 pb-5 pt-5 text-left opacity-90"
+        aria-disabled
+      >
+        <span className="flex items-start justify-between gap-3">
+          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-neutral-200 text-neutral-500">
+            {icon}
+          </span>
+          <span className="rounded-full bg-[#FFF5F0] px-3 py-1 text-[11px] font-bold tracking-[0.08em] text-[#F25010] ring-1 ring-[#F25010]/25">
+            COMING SOON
+          </span>
+        </span>
+        <span className="mt-8 block pr-4">
+          <span className="block text-[1.65rem] font-bold leading-none tracking-tight text-neutral-500">
+            {title}
+          </span>
+          <span className="mt-2 block text-[15px] leading-snug text-neutral-500">
+            {detail}
+          </span>
+        </span>
+      </div>
+    );
+  }
 
   return (
     <button
@@ -184,10 +217,93 @@ function SendPlaneIcon() {
   );
 }
 
-export function WelcomeScreen() {
+export type WelcomeScreenVariant = "default" | "legacy-form";
+
+const MANUAL_FLOW_SCREENS: AppScreen[] = [
+  "manual",
+  "manualSender",
+  "manualReceiver",
+  "manualContents",
+  "manualPrice",
+  "manualBooked",
+];
+
+export function WelcomeScreen({
+  variant = "default",
+  exitHref,
+  bookingBasePath = "/ai-booking",
+  formHubOnly = false,
+}: {
+  variant?: WelcomeScreenVariant;
+  /** Where “Back” goes from the first manual step (legacy form route). */
+  exitHref?: string;
+  /** Base path for AI chat booking (e.g. `/formunlock/ai-booking`). */
+  bookingBasePath?: string;
+  /** Hub shows only the manual form; chat and voice are “Coming soon”. */
+  formHubOnly?: boolean;
+} = {}) {
   const router = useRouter();
+  const legacyFormOnly = variant === "legacy-form";
+  const legacyExitHref = exitHref ?? (legacyFormOnly ? "/old" : "/");
   const [text, setText] = useState("");
-  const [screen, setScreen] = useState<AppScreen>("welcome");
+  const [screen, setScreen] = useState<AppScreen>(
+    legacyFormOnly ? "manual" : "welcome",
+  );
+
+  const exitWelcomeHub = () => {
+    if (legacyFormOnly) router.push(legacyExitHref);
+    else setScreen("welcome");
+  };
+
+  const resetManualBooking = useCallback(() => {
+    setManualSize(null);
+    setManualPackaging(null);
+    setManualAddressQuery("");
+    setAddressMenuOpen(false);
+    setSenderPhone("");
+    setSenderEmail("");
+    setSenderBusiness("");
+    setSenderFirst("");
+    setSenderLast("");
+    setSenderAutofilled(false);
+    setReceiverBusiness("");
+    setReceiverFirst("");
+    setReceiverLast("");
+    setReceiverEmail("");
+    setReceiverMobile("");
+    setReceiverSkipNotify(false);
+    setContentsCategory("clothing");
+    setContentsMenuOpen(false);
+    setParcelValue("");
+    setSignatureOn(false);
+    setProtectionOn(false);
+    setNoDangerousGoods(false);
+    setProhibitedOpen(false);
+    setProtectionConditionsOpen(false);
+    setManualPaymentChannel(null);
+    setManualCounterTender(null);
+    setTrackingCopied(false);
+    setManualDelivery(null);
+    setStorePickerOpen(false);
+    setStoreQuery("");
+    setStoreRadius(2);
+    setCollectionStoreId(null);
+    setScreen("manual");
+  }, []);
+
+  useEffect(() => {
+    if (!legacyFormOnly) return;
+    if (!MANUAL_FLOW_SCREENS.includes(screen)) setScreen("manual");
+  }, [legacyFormOnly, screen]);
+
+  const prevScreenRef = useRef<AppScreen | null>(null);
+  useEffect(() => {
+    if (screen === "manualPrice" && prevScreenRef.current !== "manualPrice") {
+      setManualPaymentChannel(null);
+      setManualCounterTender(null);
+    }
+    prevScreenRef.current = screen;
+  }, [screen]);
   const [chatBackTarget, setChatBackTarget] = useState<"welcome" | "location">(
     "welcome",
   );
@@ -226,7 +342,10 @@ export function WelcomeScreen() {
   const [noDangerousGoods, setNoDangerousGoods] = useState(false);
   const [prohibitedOpen, setProhibitedOpen] = useState(false);
   const [protectionConditionsOpen, setProtectionConditionsOpen] = useState(false);
-  const [paymentReceived, setPaymentReceived] = useState(false);
+  const [manualPaymentChannel, setManualPaymentChannel] =
+    useState<ManualPaymentChannel>(null);
+  const [manualCounterTender, setManualCounterTender] =
+    useState<ManualCounterTender>(null);
   const [trackingCopied, setTrackingCopied] = useState(false);
   const [manualDelivery, setManualDelivery] = useState<
     "door" | "parcelpoint" | null
@@ -240,11 +359,12 @@ export function WelcomeScreen() {
     demo?: AiBookingDemo | null;
     starter?: AiBookingStarter;
   }) => {
+    if (formHubOnly) return;
     const params = new URLSearchParams();
     if (opts?.demo) params.set("demo", opts.demo);
     if (opts?.starter) params.set("starter", opts.starter);
     const query = params.toString();
-    router.push(query ? `/ai-booking?${query}` : "/ai-booking");
+    router.push(query ? `${bookingBasePath}?${query}` : bookingBasePath);
   };
 
   const openChat = (
@@ -266,6 +386,13 @@ export function WelcomeScreen() {
     setScreen("receiver");
   };
 
+  useEffect(() => {
+    if (!formHubOnly) return;
+    if (screen === "voice" || screen === "chat" || screen === "location" || screen === "receiver") {
+      setScreen("welcome");
+    }
+  }, [formHubOnly, screen]);
+
   if (screen === "voice") {
     return (
       <VoiceTalkScreen
@@ -277,7 +404,7 @@ export function WelcomeScreen() {
         onStop={() => {
           const params = new URLSearchParams();
           params.set("message", VOICE_DEMO_TRANSCRIPT);
-          router.push(`/ai-booking?${params.toString()}`);
+          router.push(`${bookingBasePath}?${params.toString()}`);
         }}
       />
     );
@@ -370,7 +497,7 @@ export function WelcomeScreen() {
           </p>
 
           <p className="mb-2.5 mt-5 text-[15px] font-bold text-[#0B1B32]">
-            Size <span className="text-[#E4571A]">*</span>
+            Size <span className="text-[#F25010]">*</span>
           </p>
           <div className="grid grid-cols-4 gap-2">
             {MANUAL_SIZES.map((size) => {
@@ -385,12 +512,12 @@ export function WelcomeScreen() {
                   }}
                   className={`relative flex flex-col items-center rounded-xl border px-1 pb-3 pt-3 text-center transition ${
                     selected
-                      ? "border-2 border-[#E4571A] bg-[#FFF3EC]"
+                      ? "border-2 border-[#F25010] bg-[#FFF5F0]"
                       : "border-neutral-200 bg-white"
                   }`}
                 >
                   {selected ? (
-                    <span className="absolute right-1.5 top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#E4571A] text-white">
+                    <span className="absolute right-1.5 top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#F25010] text-white">
                       <svg width="10" height="10" viewBox="0 0 24 24" fill="none" aria-hidden>
                         <path
                           d="M5 12.5 9.2 17 19 7"
@@ -403,11 +530,11 @@ export function WelcomeScreen() {
                     </span>
                   ) : null}
                   <span
-                    className={`flex h-10 w-10 items-center justify-center rounded-lg border border-neutral-200 ${
-                      selected ? "bg-white" : "bg-[#F7F8FA]"
+                    className={`${MANUAL_SIZE_ICON_SHELL} ${
+                      selected ? "border-[#F4C4A8]" : ""
                     }`}
                   >
-                    <SizeGlyph kind={size.icon} color={selected ? "#E4571A" : "#0B1B32"} />
+                    <SizeGlyph kind={size.icon} color={selected ? "#F25010" : "#0A0A0A"} />
                   </span>
                   <span className="mt-2 text-[13px] font-bold leading-tight text-[#0B1B32]">
                     {size.label}
@@ -424,7 +551,7 @@ export function WelcomeScreen() {
             <>
               <p className="mb-2.5 mt-5 text-[15px] font-bold leading-snug text-[#0B1B32]">
                 Does the customer need packaging?{" "}
-                <span className="text-[#E4571A]">*</span>{" "}
+                <span className="text-[#F25010]">*</span>{" "}
                 <span className="font-medium text-neutral-500">(Adds $2.00)</span>
               </p>
               <div className="grid grid-cols-2 gap-2.5">
@@ -437,7 +564,7 @@ export function WelcomeScreen() {
                       onClick={() => setManualPackaging(choice)}
                       className={`rounded-xl border py-3 text-[15px] font-medium text-[#0B1B32] transition ${
                         selected
-                          ? "border-2 border-[#E4571A] bg-[#FFF3EC]"
+                          ? "border-2 border-[#F25010] bg-[#FFF5F0]"
                           : "border-neutral-200 bg-white"
                       }`}
                     >
@@ -504,7 +631,7 @@ export function WelcomeScreen() {
             onClick={() => setManualDelivery("door")}
             className={`mt-3 w-full rounded-xl border p-3.5 text-left transition ${
               manualDelivery === "door"
-                ? "border-2 border-[#E4571A] bg-[#FFF3EC]"
+                ? "border-2 border-[#F25010] bg-[#FFF5F0]"
                 : "border-neutral-200 bg-white"
             }`}
           >
@@ -552,7 +679,7 @@ export function WelcomeScreen() {
             }}
             className={`mt-3 w-full rounded-xl border p-3.5 text-left transition ${
               manualDelivery === "parcelpoint"
-                ? "border-2 border-[#E4571A] bg-[#FFF3EC]"
+                ? "border-2 border-[#F25010] bg-[#FFF5F0]"
                 : "border-neutral-200 bg-white"
             }`}
           >
@@ -580,7 +707,7 @@ export function WelcomeScreen() {
             </div>
             {collectionStore ? (
               <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#FDE8DC] px-2.5 py-1 text-[12px] font-medium text-[#0B1B32]">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="#E4571A" aria-hidden>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="#F25010" aria-hidden>
                   <path d="M12 2.2a6.2 6.2 0 0 0-6.2 6.2c0 4.6 6.2 12.4 6.2 12.4s6.2-7.8 6.2-12.4A6.2 6.2 0 0 0 12 2.2Zm0 8.3a2.1 2.1 0 1 1 0-4.2 2.1 2.1 0 0 1 0 4.2Z" />
                 </svg>
                 {collectionStore.name} · {storeSuburb(collectionStore.address)}
@@ -643,7 +770,7 @@ export function WelcomeScreen() {
         <footer className="flex shrink-0 items-center justify-between gap-3 border-t border-neutral-200 px-4 py-3 sm:px-5">
           <button
             type="button"
-            onClick={() => setScreen("welcome")}
+            onClick={exitWelcomeHub}
             className="rounded-lg border border-neutral-300 bg-white px-5 py-2.5 text-[15px] font-medium text-[#0B1B32]"
           >
             Back
@@ -711,35 +838,11 @@ export function WelcomeScreen() {
             </h1>
           </div>
           <p className="mt-2 border-b border-neutral-200 pb-4 text-[14px] leading-snug text-neutral-500">
-            Enter the sender&apos;s mobile first. If we recognize the number,
-            we&apos;ll fill in their details.
+            Enter the sender&apos;s details. If we recognize their mobile, we&apos;ll
+            fill in matching fields.
           </p>
 
           <div className="mt-5 space-y-5">
-            <label className="block min-w-0">
-              <span className="mb-2 block text-[15px] font-bold text-[#0B1B32]">
-                Phone Number <span className="text-[#E4571A]">*</span>
-              </span>
-              <div className="flex items-center gap-1.5 rounded-xl border border-neutral-200 bg-white px-3.5 py-3 focus-within:border-[#0B1B32]">
-                <span className="shrink-0 text-[15px] text-[#0B1B32]">+61 4</span>
-                <input
-                  type="tel"
-                  inputMode="numeric"
-                  value={senderPhone}
-                  onChange={(event) => updateSenderPhone(event.target.value)}
-                  placeholder="12 345 678"
-                  aria-label="Phone Number"
-                  className="min-w-0 flex-1 bg-transparent text-[15px] text-[#0B1B32] outline-none placeholder:text-neutral-400"
-                />
-              </div>
-            </label>
-            <ManualInput
-              label="Email"
-              required
-              value={senderEmail}
-              onChange={setSenderEmail}
-              placeholder="jane@example.com"
-            />
             <ManualInput
               label="Business Name (optional)"
               value={senderBusiness}
@@ -759,6 +862,17 @@ export function WelcomeScreen() {
               value={senderLast}
               onChange={setSenderLast}
               placeholder="Smith"
+            />
+            <ManualInput
+              label="Email"
+              required
+              value={senderEmail}
+              onChange={setSenderEmail}
+              placeholder="jane@example.com"
+            />
+            <ManualAuMobileField
+              value={senderPhone}
+              onChange={updateSenderPhone}
             />
           </div>
         </div>
@@ -784,6 +898,11 @@ export function WelcomeScreen() {
   }
 
   if (screen === "manualReceiver") {
+    const updateReceiverMobile = (value: string) => {
+      const rest = mobileRestDigits(value);
+      setReceiverMobile(formatMobileRest(rest));
+    };
+
     return (
       <div className="flex h-full min-h-0 flex-col bg-white">
         <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4 pt-5 sm:px-5">
@@ -827,12 +946,9 @@ export function WelcomeScreen() {
               onChange={setReceiverEmail}
               placeholder="jane@ex.com"
             />
-            <ManualInput
-              label="Mobile"
-              required
+            <ManualAuMobileField
               value={receiverMobile}
-              onChange={setReceiverMobile}
-              placeholder="0412 345 678"
+              onChange={updateReceiverMobile}
             />
             <label className="flex items-center gap-2.5 text-[14px] text-neutral-600">
               <input
@@ -975,7 +1091,7 @@ export function WelcomeScreen() {
 
             <label className="block">
               <span className="mb-2 block text-[15px] font-bold text-[#0B1B32]">
-                Parcel Value ($) <span className="text-[#E4571A]">*</span>
+                Parcel Value ($) <span className="text-[#F25010]">*</span>
               </span>
               <input
                 type="text"
@@ -1037,13 +1153,13 @@ export function WelcomeScreen() {
                 />
                 <span className="text-[15px] font-bold leading-snug text-[#0B1B32]">
                   The sender confirms this parcel contains no dangerous or
-                  prohibited goods <span className="text-[#E4571A]">*</span>
+                  prohibited goods <span className="text-[#F25010]">*</span>
                 </span>
               </label>
               <button
                 type="button"
                 onClick={() => setProhibitedOpen(true)}
-                className="mt-2 pl-7 text-left text-[14px] font-semibold text-[#E4571A]"
+                className="mt-2 pl-7 text-left text-[14px] font-semibold text-[#F25010]"
               >
                 See What Cannot Be Sent
               </button>
@@ -1080,16 +1196,24 @@ export function WelcomeScreen() {
   }
 
   if (screen === "manualPrice") {
-    const deliveryAmount = manualDelivery === "parcelpoint" ? 9.95 : 11.5;
-    const signatureAmount = signatureOn ? 3.5 : 0;
-    const declaredValue = Number(parcelValue);
-    const protectionAmount =
-      declaredValue > 100 && protectionOn
-        ? Math.round((declaredValue - 100) * 0.025 * 100) / 100
-        : 0;
-    const totalAmount =
-      Math.round((deliveryAmount + signatureAmount + protectionAmount) * 100) / 100;
+    const {
+      deliveryAmount,
+      signatureAmount,
+      packagingAmount,
+      protectionAmount,
+      totalAmount,
+    } = computeManualPriceParts({
+      manualDelivery,
+      signatureOn,
+      protectionOn,
+      parcelValue,
+      manualPackaging,
+      manualSize,
+    });
     const totalLabel = formatManualMoney(totalAmount);
+    const manualPaymentReady =
+      manualPaymentChannel === "online" ||
+      (manualPaymentChannel === "counter" && manualCounterTender !== null);
 
     return (
       <div className="flex h-full min-h-0 flex-col bg-white">
@@ -1113,6 +1237,12 @@ export function WelcomeScreen() {
 
           <div className="mt-6 space-y-3.5">
             <PriceLine label="Delivery" amount={formatManualMoney(deliveryAmount)} />
+            {packagingAmount > 0 ? (
+              <PriceLine
+                label="Store packaging"
+                amount={formatManualMoney(packagingAmount)}
+              />
+            ) : null}
             <PriceLine
               label="Signature on Delivery"
               amount={formatManualMoney(signatureAmount)}
@@ -1126,22 +1256,12 @@ export function WelcomeScreen() {
             </div>
           </div>
 
-          <div className="mt-6 rounded-xl border border-neutral-200 px-4 py-4">
-            <p className="text-[15px] font-bold text-[#0B1B32]">Payment required</p>
-            <p className="mt-1.5 text-[13px] leading-snug text-neutral-500">
-              Collect {totalLabel} from the customer through cash. This booking
-              cannot be completed until payment is confirmed.
-            </p>
-            <label className="mt-3 flex items-center gap-2.5 rounded-lg bg-[#F7F8FA] px-3 py-3 text-[14px] font-semibold text-[#0B1B32]">
-              <input
-                type="checkbox"
-                checked={paymentReceived}
-                onChange={(event) => setPaymentReceived(event.target.checked)}
-                className="checkbox-orange h-4 w-4 rounded border-neutral-300"
-              />
-              Payment of {totalLabel} received
-            </label>
-          </div>
+          <ManualPaymentSection
+            channel={manualPaymentChannel}
+            onChannelChange={setManualPaymentChannel}
+            counterTender={manualCounterTender}
+            onCounterTenderChange={setManualCounterTender}
+          />
         </div>
 
         <footer className="flex shrink-0 items-center justify-between gap-3 border-t border-neutral-200 px-4 py-3 sm:px-5">
@@ -1154,7 +1274,7 @@ export function WelcomeScreen() {
           </button>
           <button
             type="button"
-            disabled={!paymentReceived}
+            disabled={!manualPaymentReady}
             onClick={() => setScreen("manualBooked")}
             className="rounded-lg bg-brand-black px-6 py-2.5 text-[15px] font-medium text-white disabled:bg-[#4B5563] disabled:opacity-45"
           >
@@ -1166,15 +1286,14 @@ export function WelcomeScreen() {
   }
 
   if (screen === "manualBooked") {
-    const deliveryAmount = manualDelivery === "parcelpoint" ? 9.95 : 11.5;
-    const signatureAmount = signatureOn ? 3.5 : 0;
-    const declaredValue = Number(parcelValue);
-    const protectionAmount =
-      declaredValue > 100 && protectionOn
-        ? Math.round((declaredValue - 100) * 0.025 * 100) / 100
-        : 0;
-    const totalAmount =
-      Math.round((deliveryAmount + signatureAmount + protectionAmount) * 100) / 100;
+    const { totalAmount } = computeManualPriceParts({
+      manualDelivery,
+      signatureOn,
+      protectionOn,
+      parcelValue,
+      manualPackaging,
+      manualSize,
+    });
     const totalLabel = formatManualMoney(totalAmount);
     const collectionPoint =
       COLLECT_STORES.find((store) => store.id === collectionStoreId) ?? null;
@@ -1228,7 +1347,13 @@ export function WelcomeScreen() {
             All Booked!
           </h1>
           <p className="mt-2 text-[14px] text-neutral-500">
-            Payment received — shipment is booked
+            {manualPaymentChannel === "online"
+              ? "Paid online — shipment is booked"
+              : manualCounterTender === "eftpos"
+                ? "EFTPOS payment received — shipment is booked"
+                : manualCounterTender === "cash"
+                  ? "Cash payment received — shipment is booked"
+                  : "Payment received — shipment is booked"}
           </p>
           <p className="mt-1 text-[14px] text-neutral-500">
             Digital Receipt has been sent to the Customer
@@ -1239,7 +1364,7 @@ export function WelcomeScreen() {
 
           <div className="mt-4 rounded-xl border border-neutral-200 text-left">
             <div className="flex items-center gap-3 px-3.5 py-3.5">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#FFF4EC] text-[#E4571A]">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#FFF5F0] text-[#F25010]">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden>
                   <path
                     d="M4.5 8.5 12 5l7.5 3.5L12 12 4.5 8.5Zm0 0V16L12 19.5 19.5 16V8.5M12 12v7.5"
@@ -1319,15 +1444,22 @@ export function WelcomeScreen() {
             </svg>
             Print Label
           </button>
-          <button
-            type="button"
-            className="mt-3 w-full rounded-lg bg-[#E4571A] py-3.5 text-[16px] font-bold text-white"
-          >
-            Proceed to Dropoff
-          </button>
+          {legacyFormOnly ? (
+            <button
+              type="button"
+              onClick={resetManualBooking}
+              className="mt-3 w-full rounded-lg border border-neutral-300 bg-white py-3.5 text-[15px] font-semibold text-[#0B1B32]"
+            >
+              Book another parcel
+            </button>
+          ) : null}
         </div>
       </div>
     );
+  }
+
+  if (legacyFormOnly) {
+    return null;
   }
 
   return (
@@ -1355,7 +1487,8 @@ export function WelcomeScreen() {
       <div className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto px-4 pb-8 sm:px-5">
         <OptionCard
           tone="prompt"
-          recommended
+          recommended={!formHubOnly}
+          comingSoon={formHubOnly}
           title="Chat with me"
           detail="Tell me what you're sending — I'll help you"
           icon={<PromptIcon />}
@@ -1363,27 +1496,54 @@ export function WelcomeScreen() {
         />
         <OptionCard
           tone="voice"
+          comingSoon={formHubOnly}
           title="Speak to me"
           detail="Let's figure out what we are sending"
           icon={<MicIcon />}
           onClick={() => setScreen("voice")}
         />
 
-        <div className="mt-auto border-t border-neutral-200/90 pt-5">
+        <div
+          className={
+            formHubOnly
+              ? "mt-auto rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm"
+              : "mt-auto border-t border-neutral-200/90 pt-5"
+          }
+        >
           <p className="px-1 text-center text-[13px] leading-snug text-neutral-500">
-            Prefer to type it all out?
+            {formHubOnly
+              ? "Use the standard booking form"
+              : "Prefer to type it all out?"}
           </p>
           <button
             type="button"
             onClick={() => setScreen("manual")}
-            className="mt-2 flex w-full items-center justify-center rounded-2xl border border-neutral-200 bg-white px-4 py-3.5 text-center shadow-sm transition active:scale-[0.99]"
+            className={
+              formHubOnly
+                ? "mt-2 flex w-full items-center justify-center rounded-2xl border border-[#F25010] bg-[#F25010] px-4 py-3.5 text-center transition hover:bg-[#D4450E] active:scale-[0.99]"
+                : "mt-2 flex w-full items-center justify-center rounded-2xl border border-neutral-200 bg-white px-4 py-3.5 text-center shadow-sm transition active:scale-[0.99]"
+            }
           >
             <span className="min-w-0">
-              <span className="block text-[15px] font-semibold text-[#0B1B32]">
+              <span
+                className={
+                  formHubOnly
+                    ? "block text-[15px] font-bold text-white"
+                    : "block text-[15px] font-semibold text-[#0B1B32]"
+                }
+              >
                 Standard booking form
               </span>
-              <span className="mt-0.5 block text-[13px] leading-snug text-neutral-500">
-                Step-by-step fields if you prefer not to chat or speak
+              <span
+                className={
+                  formHubOnly
+                    ? "mt-0.5 block text-[13px] leading-snug text-white/90"
+                    : "mt-0.5 block text-[13px] leading-snug text-neutral-500"
+                }
+              >
+                {formHubOnly
+                  ? "Step-by-step fields — only option available here"
+                  : "Step-by-step fields if you prefer not to chat or speak"}
               </span>
             </span>
           </button>
@@ -1559,7 +1719,7 @@ function CollectStorePicker({
           type="button"
             aria-label="Close"
             onClick={onClose}
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-[#FFF3EC] text-[#E4571A]"
+            className="flex h-9 w-9 items-center justify-center rounded-full bg-[#FFF5F0] text-[#F25010]"
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden>
               <path
@@ -1630,7 +1790,7 @@ function CollectStorePicker({
                         setRadiusOpen(false);
                       }}
                       className={`flex w-full items-center justify-between px-3 py-2.5 text-left text-[14px] text-[#0B1B32] ${
-                        selected ? "bg-[#FFF3EC]" : "hover:bg-[#F7F8FA]"
+                        selected ? "bg-[#FFF5F0]" : "hover:bg-[#F7F8FA]"
                       }`}
                     >
                       {option} km
@@ -1686,7 +1846,7 @@ function CollectStorePicker({
                 aria-pressed={selected}
                 onClick={() => setSelectedId(store.id)}
                 className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow ${
-                  selected ? "z-10 h-6 w-6 bg-[#E4571A]" : "h-3.5 w-3.5 bg-[#0B1B32]"
+                  selected ? "z-10 h-6 w-6 bg-[#F25010]" : "h-3.5 w-3.5 bg-[#0B1B32]"
                 }`}
                 style={{ top: store.top, left: store.left }}
               />
@@ -1694,7 +1854,7 @@ function CollectStorePicker({
           })}
         </div>
         <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-[12px] font-semibold text-[#0B1B32] shadow">
-          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#E4571A] text-[11px] text-white">
+          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#F25010] text-[11px] text-white">
             {stores.length}
           </span>
           on map
@@ -1740,12 +1900,12 @@ function CollectStorePicker({
                   key={store.id}
                   className={`relative rounded-xl border px-3 py-3 ${
                     selected
-                      ? "border-2 border-[#E4571A] bg-[#FFF3EC]"
+                      ? "border-2 border-[#F25010] bg-[#FFF5F0]"
                       : "border-neutral-200 bg-white"
                   }`}
                 >
                   {selected ? (
-                    <span className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-[#E4571A] text-white">
+                    <span className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-[#F25010] text-white">
                       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden>
                         <path
                           d="M5 12.5 9.2 17 19 7"
@@ -1786,7 +1946,7 @@ function CollectStorePicker({
                       aria-label={savedId === store.id ? `Remove ${store.name}` : `Save ${store.name}`}
                       aria-pressed={savedId === store.id}
                       onClick={() => onToggleSave(store.id)}
-                      className={savedId === store.id ? "text-[#E4571A]" : "text-neutral-400"}
+                      className={savedId === store.id ? "text-[#F25010]" : "text-neutral-400"}
                     >
                       <svg width="16" height="16" viewBox="0 0 24 24" fill={savedId === store.id ? "currentColor" : "none"} aria-hidden>
                         <path
@@ -1804,7 +1964,7 @@ function CollectStorePicker({
                         SCHEDULE
                       </p>
                       <div className="mt-2 flex gap-3">
-                        <span className="w-1 shrink-0 rounded-full bg-[#E4571A]" />
+                        <span className="w-1 shrink-0 rounded-full bg-[#F25010]" />
                         <div className="min-w-0 flex-1 space-y-1.5">
                           {schedule.map((row) => (
                             <div
@@ -1839,7 +1999,7 @@ function CollectStorePicker({
           <button
             type="button"
             onClick={() => onConfirm(selectedStore.id)}
-            className="shrink-0 rounded-full bg-[#E4571A] px-4 py-2.5 text-[14px] font-bold text-white"
+            className="shrink-0 rounded-full bg-[#F25010] px-4 py-2.5 text-[14px] font-bold text-white"
           >
             Confirm collection point
           </button>
@@ -1867,6 +2027,37 @@ function storeSchedule(hours: string) {
 
 function formatManualMoney(amount: number) {
   return `$${amount.toFixed(2)}`;
+}
+
+function computeManualPriceParts(input: {
+  manualDelivery: "door" | "parcelpoint" | null;
+  signatureOn: boolean;
+  protectionOn: boolean;
+  parcelValue: string;
+  manualPackaging: "yes" | "no" | null;
+  manualSize: string | null;
+}) {
+  const deliveryAmount = input.manualDelivery === "parcelpoint" ? 9.95 : 11.5;
+  const signatureAmount = input.signatureOn ? 3.5 : 0;
+  const packagingAmount =
+    input.manualPackaging === "yes" && input.manualSize !== "carryon" ? 2 : 0;
+  const declaredValue = Number(input.parcelValue);
+  const protectionAmount =
+    declaredValue > 100 && input.protectionOn
+      ? Math.round((declaredValue - 100) * 0.025 * 100) / 100
+      : 0;
+  const totalAmount =
+    Math.round(
+      (deliveryAmount + signatureAmount + packagingAmount + protectionAmount) *
+        100,
+    ) / 100;
+  return {
+    deliveryAmount,
+    signatureAmount,
+    packagingAmount,
+    protectionAmount,
+    totalAmount,
+  };
 }
 
 function PriceLine({
@@ -1900,7 +2091,7 @@ function IncludedProtectionCard({
   onConditions: () => void;
 }) {
   return (
-    <div className="flex items-center gap-3 rounded-xl border border-[#E4571A] bg-[#FFF3EC] px-3.5 py-3.5">
+    <div className="flex items-center gap-3 rounded-xl border border-[#F25010] bg-[#FFF5F0] px-3.5 py-3.5">
       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white text-[#5C6570]">
         <ShieldIcon />
       </span>
@@ -1914,12 +2105,12 @@ function IncludedProtectionCard({
         <button
           type="button"
           onClick={onConditions}
-          className="mt-1 text-left text-[13px] font-semibold text-[#E4571A] underline underline-offset-2"
+          className="mt-1 text-left text-[13px] font-semibold text-[#F25010] underline underline-offset-2"
         >
           Parcel Protection Conditions
         </button>
       </span>
-      <span className="shrink-0 text-[16px] font-bold text-[#E4571A]">Included</span>
+      <span className="shrink-0 text-[16px] font-bold text-[#F25010]">Included</span>
     </div>
   );
 }
@@ -1945,7 +2136,7 @@ function SignatureCard({
         }
       }}
       className={`flex cursor-pointer items-center gap-3 rounded-xl border bg-white px-3.5 py-3.5 text-left ${
-        selected ? "border-[#E4571A]" : "border-neutral-200"
+        selected ? "border-[#F25010]" : "border-neutral-200"
       }`}
     >
       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#F3F4F6] text-[#5C6570]">
@@ -1963,10 +2154,10 @@ function SignatureCard({
         <span className="text-[15px] font-bold text-[#0B1B32]">+$3.50</span>
         <span
           className={`flex h-5 w-5 items-center justify-center rounded-full border-2 ${
-            selected ? "border-[#E4571A]" : "border-neutral-300"
+            selected ? "border-[#F25010]" : "border-neutral-300"
           }`}
         >
-          {selected ? <span className="h-2.5 w-2.5 rounded-full bg-[#E4571A]" /> : null}
+          {selected ? <span className="h-2.5 w-2.5 rounded-full bg-[#F25010]" /> : null}
         </span>
       </span>
     </div>
@@ -2000,7 +2191,7 @@ function PaidProtectionCard({
         }
       }}
       className={`flex cursor-pointer items-center gap-3 rounded-xl border bg-white px-3.5 py-3.5 text-left ${
-        selected ? "border-[#E4571A]" : "border-neutral-200"
+        selected ? "border-[#F25010]" : "border-neutral-200"
       }`}
     >
       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#F3F4F6] text-[#5C6570]">
@@ -2019,7 +2210,7 @@ function PaidProtectionCard({
             event.stopPropagation();
             onConditions();
           }}
-          className="mt-1 text-left text-[13px] font-semibold text-[#E4571A] underline underline-offset-2"
+          className="mt-1 text-left text-[13px] font-semibold text-[#F25010] underline underline-offset-2"
         >
           Parcel Protection Conditions
         </button>
@@ -2028,10 +2219,10 @@ function PaidProtectionCard({
         <span className="text-[15px] font-bold text-[#0B1B32]">{feeLabel}</span>
         <span
           className={`flex h-5 w-5 items-center justify-center rounded-full border-2 ${
-            selected ? "border-[#E4571A]" : "border-neutral-300"
+            selected ? "border-[#F25010]" : "border-neutral-300"
           }`}
         >
-          {selected ? <span className="h-2.5 w-2.5 rounded-full bg-[#E4571A]" /> : null}
+          {selected ? <span className="h-2.5 w-2.5 rounded-full bg-[#F25010]" /> : null}
         </span>
       </span>
     </div>
@@ -2096,7 +2287,7 @@ function ProtectionConditionsDialog({ onClose }: { onClose: () => void }) {
     <div className="absolute inset-0 z-30 flex flex-col bg-white">
       <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4 pt-5 sm:px-5">
         <div className="flex items-start gap-3">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#FFF3EC] text-[#E4571A]">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#FFF5F0] text-[#F25010]">
             <ShieldIcon />
           </span>
           <div className="min-w-0 flex-1 pt-0.5">
@@ -2138,7 +2329,7 @@ function ProtectionConditionsDialog({ onClose }: { onClose: () => void }) {
           <ul className="mt-3 space-y-3">
             {PROTECTION_POINTS.map((point) => (
               <li key={point} className="flex items-start gap-2.5">
-                <span className="mt-0.5 text-[#E4571A]">
+                <span className="mt-0.5 text-[#F25010]">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden>
                     <path
                       d="M5 12.5 9.2 17 19 7"
@@ -2162,7 +2353,7 @@ function ProtectionConditionsDialog({ onClose }: { onClose: () => void }) {
           View{" "}
           <button
             type="button"
-            className="font-semibold text-[#E4571A] underline underline-offset-2"
+            className="font-semibold text-[#F25010] underline underline-offset-2"
           >
             Terms &amp; Conditions
           </button>
@@ -2173,7 +2364,7 @@ function ProtectionConditionsDialog({ onClose }: { onClose: () => void }) {
         <button
           type="button"
           onClick={onClose}
-          className="w-full rounded-full bg-[#E4571A] py-3.5 text-[16px] font-bold text-white"
+          className="w-full rounded-full bg-[#F25010] py-3.5 text-[16px] font-bold text-white"
         >
           Got it
         </button>
@@ -2212,7 +2403,7 @@ function ProhibitedGoodsDialog({ onClose }: { onClose: () => void }) {
               key={item.title}
               className="rounded-xl border border-neutral-200 px-3 py-3"
             >
-              <span className="text-[#E4571A]">{item.icon}</span>
+              <span className="text-[#F25010]">{item.icon}</span>
               <p className="mt-2 text-[14px] font-bold leading-snug text-[#0B1B32]">
                 {item.title}
               </p>
@@ -2378,7 +2569,7 @@ function ManualInput({
   return (
     <label className="block min-w-0">
       <span className="mb-2 block text-[15px] font-bold text-[#0B1B32]">
-        {label} {required ? <span className="text-[#E4571A]">*</span> : null}
+        {label} {required ? <span className="text-[#F25010]">*</span> : null}
       </span>
       <input
         type="text"
@@ -2387,6 +2578,34 @@ function ManualInput({
         onChange={(event) => onChange(event.target.value)}
         className="w-full rounded-xl border border-neutral-200 bg-white px-3.5 py-3 text-[15px] text-[#0B1B32] outline-none placeholder:text-neutral-400 focus:border-[#0B1B32]"
       />
+    </label>
+  );
+}
+
+function ManualAuMobileField({
+  value,
+  onChange,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <label className="block min-w-0">
+      <span className="mb-2 block text-[15px] font-bold text-[#0B1B32]">
+        Mobile <span className="text-[#F25010]">*</span>
+      </span>
+      <div className="flex items-center gap-1.5 rounded-xl border border-neutral-200 bg-white px-3.5 py-3 focus-within:border-[#0B1B32]">
+        <span className="shrink-0 text-[15px] text-[#0B1B32]">+61 4</span>
+        <input
+          type="tel"
+          inputMode="numeric"
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+          placeholder="12 345 678"
+          aria-label="Mobile"
+          className="min-w-0 flex-1 bg-transparent text-[15px] text-[#0B1B32] outline-none placeholder:text-neutral-400"
+        />
+      </div>
     </label>
   );
 }
@@ -2405,6 +2624,9 @@ const MANUAL_ADDRESSES = [
   "201 Latrobe Tce, Paddington QLD 4064",
 ];
 
+const MANUAL_SIZE_ICON_SHELL =
+  "flex h-10 w-10 items-center justify-center rounded-[14px] border border-neutral-200 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.06)]";
+
 const MANUAL_SIZES = [
   { id: "satchel", label: "Satchel", limit: "Up to 500g", weight: "500g", icon: "satchel" as const },
   { id: "shoebox", label: "Shoebox", limit: "Up to 3kg", weight: "3kg", icon: "box" as const },
@@ -2419,46 +2641,25 @@ function SizeGlyph({
   kind: (typeof MANUAL_SIZES)[number]["icon"];
   color: string;
 }) {
+  const stroke = {
+    stroke: color,
+    strokeWidth: 2,
+    strokeLinecap: "round" as const,
+    strokeLinejoin: "round" as const,
+  };
   return (
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden>
       {kind === "satchel" ? (
         <>
-          <path
-            d="M6.5 10.5 12 7l5.5 3.5V18.5H6.5V10.5Z"
-            stroke={color}
-            strokeWidth="1.6"
-            strokeLinejoin="round"
-          />
-          <path
-            d="M10.2 14.8c.9.7 2.7.7 3.6 0"
-            stroke={color}
-            strokeWidth="1.6"
-            strokeLinecap="round"
-          />
+          <path d="M6.5 10.5 12 7l5.5 3.5V18.5H6.5V10.5Z" {...stroke} />
+          <path d="M10.2 14.8c.9.7 2.7.7 3.6 0" {...stroke} />
         </>
       ) : null}
       {kind === "box" ? (
         <>
-          <path
-            d="M4.5 8.5 12 5l7.5 3.5L12 12 4.5 8.5"
-            stroke={color}
-            strokeWidth="1.75"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <path
-            d="M4.5 8.5V16L12 19.5 19.5 16V8.5"
-            stroke={color}
-            strokeWidth="1.75"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <path
-            d="M12 5v7"
-            stroke={color}
-            strokeWidth="1.75"
-            strokeLinecap="round"
-          />
+          <path d="M4.5 8.5 12 5l7.5 3.5L12 12 4.5 8.5" {...stroke} />
+          <path d="M4.5 8.5V16L12 19.5 19.5 16V8.5" {...stroke} />
+          <path d="M12 5v7" {...stroke} />
         </>
       ) : null}
       {kind === "case" ? (
@@ -2470,82 +2671,32 @@ function SizeGlyph({
             height="6.75"
             rx="1.6"
             stroke={color}
-            strokeWidth="1.75"
+            strokeWidth={2}
           />
-          <path
-            d="M10 11.25V9.6a2 2 0 0 1 4 0v1.65"
-            stroke={color}
-            strokeWidth="1.75"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <path
-            d="M9.4 14.4v3M14.6 14.4v3"
-            stroke={color}
-            strokeWidth="1.75"
-            strokeLinecap="round"
-          />
+          <path d="M10 11.25V9.6a2 2 0 0 1 4 0v1.65" {...stroke} />
+          <path d="M9.4 14.4v3M14.6 14.4v3" {...stroke} />
         </>
       ) : null}
       {kind === "luggage" ? (
         <>
-          <path
-            d="M3.5 15.25 5.75 13.75 8 15.25 5.75 16.75 3.5 15.25Z"
-            stroke={color}
-            strokeWidth="1.75"
-            strokeLinejoin="round"
-          />
+          <path d="M3.5 15.25 5.75 13.75 8 15.25 5.75 16.75 3.5 15.25Z" {...stroke} />
           <path
             d="M3.5 15.25V17.75L5.75 19.25 8 17.75V15.25"
-            stroke={color}
-            strokeWidth="1.75"
-            strokeLinecap="round"
-            strokeLinejoin="round"
+            {...stroke}
           />
-          <path
-            d="M5.75 13.75v3"
-            stroke={color}
-            strokeWidth="1.75"
-            strokeLinecap="round"
-          />
+          <path d="M5.75 13.75v3" {...stroke} />
           <path
             d="M11.5 15.25 13.75 13.75 16 15.25 13.75 16.75 11.5 15.25Z"
-            stroke={color}
-            strokeWidth="1.75"
-            strokeLinejoin="round"
+            {...stroke}
           />
           <path
             d="M11.5 15.25V17.75l2.25 1.5L16 17.75V15.25"
-            stroke={color}
-            strokeWidth="1.75"
-            strokeLinecap="round"
-            strokeLinejoin="round"
+            {...stroke}
           />
-          <path
-            d="M13.75 13.75v3"
-            stroke={color}
-            strokeWidth="1.75"
-            strokeLinecap="round"
-          />
-          <path
-            d="M7.5 9 9.75 7.5 12 9 9.75 10.5 7.5 9Z"
-            stroke={color}
-            strokeWidth="1.75"
-            strokeLinejoin="round"
-          />
-          <path
-            d="M7.5 9V11.5l2.25 1.5L12 11.5V9"
-            stroke={color}
-            strokeWidth="1.75"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <path
-            d="M9.75 7.5v3"
-            stroke={color}
-            strokeWidth="1.75"
-            strokeLinecap="round"
-          />
+          <path d="M13.75 13.75v3" {...stroke} />
+          <path d="M7.5 9 9.75 7.5 12 9 9.75 10.5 7.5 9Z" {...stroke} />
+          <path d="M7.5 9V11.5l2.25 1.5L12 11.5V9" {...stroke} />
+          <path d="M9.75 7.5v3" {...stroke} />
         </>
       ) : null}
     </svg>

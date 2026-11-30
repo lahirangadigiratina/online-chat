@@ -86,7 +86,7 @@ function TeardropPin({
   number: number;
   selected: boolean;
 }) {
-  const fill = selected ? "#E8651A" : "#0B1B32";
+  const fill = selected ? "#F25010" : "#0B1B32";
   return (
     <svg
       width="36"
@@ -108,7 +108,7 @@ function TeardropPin({
         fill="white"
         fontSize="14"
         fontWeight="700"
-        fontFamily="system-ui, sans-serif"
+        fontFamily='"Plus Jakarta Sans", system-ui, -apple-system, sans-serif'
       >
         {number}
       </text>
@@ -239,7 +239,7 @@ export function RouteMapScreen({ onBack, onDropOff }: Props) {
 
       <div className="relative z-30 shrink-0 rounded-t-[1.25rem] bg-white px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-5 shadow-[0_-8px_32px_rgba(0,0,0,0.08)]">
         <div className="flex items-start gap-3">
-          <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#E8651A] text-sm font-bold leading-none text-white">
+          <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F25010] text-sm font-bold leading-none text-white">
             {selected.id}
           </span>
           <div className="min-w-0 flex-1">
@@ -260,7 +260,7 @@ export function RouteMapScreen({ onBack, onDropOff }: Props) {
         <button
           type="button"
           onClick={onDropOff}
-          className="mt-6 flex w-full items-center justify-center rounded-full bg-[#E8651A] py-3.5 text-base font-bold leading-none text-white transition active:scale-[0.99]"
+          className="mt-6 flex w-full items-center justify-center rounded-full bg-[#F25010] py-3.5 text-base font-bold leading-none text-white transition active:scale-[0.99]"
         >
           Drop off here
         </button>
