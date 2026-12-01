@@ -220,3 +220,22 @@ body {
 .typing-dot {
   animation: typingDot 1s ease-in-out infinite;
 }
+
+.store-picker-scroll {
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: #d1d5db transparent;
+}
+
+.store-picker-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.store-picker-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.store-picker-scroll::-webkit-scrollbar-thumb {
+  border-radius: 9999px;
+  background-color: #d1d5db;
+}

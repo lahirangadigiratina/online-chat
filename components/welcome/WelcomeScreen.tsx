@@ -2,7 +2,14 @@
 
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { ChatLocationScreen } from "./ChatLocationScreen";
 import { ChatReceiverConfirmScreen } from "./ChatReceiverConfirmScreen";
 import {
@@ -15,6 +22,13 @@ import {
 import { ChatRouteScreen } from "./ChatRouteScreen";
 import { VoiceTalkScreen, VOICE_DEMO_TRANSCRIPT } from "./VoiceTalkScreen";
 import type { AiBookingDemo, AiBookingStarter } from "@/lib/ai-booking-recommendations";
+import {
+  ParcelIconBriefcase,
+  ParcelIconCarryOn,
+  ParcelIconSatchel,
+  ParcelIconShoebox,
+} from "@/lib/parcel-size-icons";
+import { CollectStoreMap } from "./CollectStoreMap";
 import {
   ManualPaymentSection,
   type ManualCounterTender,
@@ -71,6 +85,144 @@ function ArrowIcon() {
       />
     </svg>
   );
+}
+
+function BookingPrimaryButton({
+  label,
+  onClick,
+  disabled,
+  showArrow = true,
+}: {
+  label: string;
+  onClick: () => void;
+  disabled?: boolean;
+  showArrow?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      className="flex h-11 shrink-0 items-center justify-center gap-2 rounded-2xl bg-[#F25010] px-6 text-sm font-semibold text-white transition-all hover:bg-[#D4450E] active:scale-[0.98] active:bg-[#B83B0C] disabled:cursor-not-allowed disabled:bg-neutral-300 disabled:text-neutral-400 sm:h-12 sm:px-8 sm:text-base"
+    >
+      {label}
+      {showArrow ? (
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden>
+          <path
+            d="M5 12h14M13 6l6 6-6 6"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      ) : null}
+    </button>
+  );
+}
+
+const bookingSecondaryButtonClass =
+  "flex items-center justify-center gap-2 rounded-xl border border-neutral-200 px-5 py-3 text-sm font-medium text-neutral-600 transition-colors hover:bg-neutral-50";
+
+const bookingSelectTriggerClass =
+  "flex h-11 min-h-[44px] w-full items-center justify-between rounded-xl border border-neutral-200 bg-white px-4 py-2.5 text-left text-[14px] font-medium text-[#0A0A0A] shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-colors hover:border-neutral-300 focus:outline-none focus:border-[#0A0A0A] focus:ring-2 focus:ring-[#0A0A0A]/20 ring-offset-0";
+
+const bookingFieldLabelClass =
+  "mb-2 block text-[13px] font-semibold leading-[1.4] text-neutral-600";
+
+const bookingInputClass =
+  "h-11 w-full rounded-xl border border-neutral-200 bg-white px-3 text-[14px] text-[#0A0A0A] placeholder:text-neutral-300 focus:outline-none focus:border-[#0A0A0A] focus:ring-2 focus:ring-[#0A0A0A]/20";
+
+const addonIconShellClass =
+  "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-neutral-200 bg-white text-[#F25010] shadow-[0_1px_2px_rgba(15,23,42,0.06)]";
+
+function addonCardSurfaceClass(selected: boolean) {
+  return `flex items-center gap-3 rounded-xl border px-3.5 py-3.5 text-left transition-colors ${
+    selected
+      ? "border-2 border-[#F25010] bg-[#FFF5F0]"
+      : "border border-neutral-200 bg-white"
+  }`;
+}
+
+function AddonRadioMark({ selected }: { selected: boolean }) {
+  return (
+    <span
+      className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${
+        selected
+          ? "bg-[#F25010] text-white"
+          : "border-2 border-neutral-300 bg-white"
+      }`}
+      aria-hidden
+    >
+      {selected ? (
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
+          <path
+            d="M5 12.5 9.2 17 19 7"
+            stroke="currentColor"
+            strokeWidth="2.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      ) : null}
+    </span>
+  );
+}
+
+function BookingSecondaryButton({
+  label,
+  onClick,
+}: {
+  label: string;
+  onClick: () => void;
+}) {
+  return (
+    <button type="button" onClick={onClick} className={bookingSecondaryButtonClass}>
+      {label}
+    </button>
+  );
+}
+
+function DeliveryOptionSelectedCheck() {
+  return (
+    <span
+      className="absolute right-3 top-3 flex h-5 w-5 items-center justify-center rounded-full bg-[#F25010] text-white"
+      aria-hidden
+    >
+      <svg width="11" height="11" viewBox="0 0 24 24" fill="none">
+        <path
+          d="M5 12.5 9.2 17 19 7"
+          stroke="currentColor"
+          strokeWidth="2.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    </span>
+  );
+}
+
+function deliveryOptionCardClass(selected: boolean) {
+  return `relative mt-3 w-full rounded-2xl border p-4 text-left transition active:scale-[0.99] ${
+    selected
+      ? "border-2 border-[#F25010] bg-[#FFF5F0] shadow-sm"
+      : "border border-neutral-200 bg-white"
+  }`;
+}
+
+function DeliveryMethodIconCircle({
+  selected,
+  children,
+}: {
+  selected: boolean;
+  children: ReactNode;
+}) {
+  const base =
+    "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white transition-colors duration-300 sm:h-[52px] sm:w-[52px] sm:rounded-2xl";
+  const state = selected
+    ? "text-[#F25010] shadow-sm ring-1 ring-inset ring-[#F25010]/30"
+    : "text-[#0A0A0A] shadow-[0_1px_2px_rgba(10,10,10,0.06)]";
+  return <span className={`${base} ${state}`}>{children}</span>;
 }
 
 function PromptIcon() {
@@ -255,7 +407,7 @@ export function WelcomeScreen({
     else setScreen("welcome");
   };
 
-  const resetManualBooking = useCallback(() => {
+  const resetManualBooking = useCallback((nextScreen: AppScreen = "manual") => {
     setManualSize(null);
     setManualPackaging(null);
     setManualAddressQuery("");
@@ -272,7 +424,7 @@ export function WelcomeScreen({
     setReceiverEmail("");
     setReceiverMobile("");
     setReceiverSkipNotify(false);
-    setContentsCategory("clothing");
+    setContentsCategory("");
     setContentsMenuOpen(false);
     setParcelValue("");
     setSignatureOn(false);
@@ -288,8 +440,13 @@ export function WelcomeScreen({
     setStoreQuery("");
     setStoreRadius(2);
     setCollectionStoreId(null);
-    setScreen("manual");
+    setScreen(nextScreen);
   }, []);
+
+  const goHomeFromManualBooked = () => {
+    resetManualBooking(legacyFormOnly ? "manual" : "welcome");
+    if (legacyFormOnly) router.push(legacyExitHref);
+  };
 
   useEffect(() => {
     if (!legacyFormOnly) return;
@@ -334,7 +491,7 @@ export function WelcomeScreen({
   const [receiverEmail, setReceiverEmail] = useState("");
   const [receiverMobile, setReceiverMobile] = useState("");
   const [receiverSkipNotify, setReceiverSkipNotify] = useState(false);
-  const [contentsCategory, setContentsCategory] = useState("clothing");
+  const [contentsCategory, setContentsCategory] = useState("");
   const [contentsMenuOpen, setContentsMenuOpen] = useState(false);
   const [parcelValue, setParcelValue] = useState("");
   const [signatureOn, setSignatureOn] = useState(false);
@@ -482,8 +639,16 @@ export function WelcomeScreen({
       COLLECT_STORES.find((store) => store.id === collectionStoreId) ?? null;
 
     return (
-      <div className="relative flex h-full min-h-0 flex-col bg-white">
-        <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4 pt-5 sm:px-5">
+      <div
+        className={`relative flex h-full min-h-0 flex-col bg-white ${
+          storePickerOpen ? "overflow-hidden" : ""
+        }`}
+      >
+        <div
+          className={`min-h-0 flex-1 px-4 pb-4 pt-5 sm:px-5 ${
+            storePickerOpen ? "overflow-hidden" : "overflow-y-auto"
+          }`}
+        >
           <div className="flex items-center gap-2.5">
             <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#0B1B32] text-[13px] font-bold text-white">
               1
@@ -499,7 +664,7 @@ export function WelcomeScreen({
           <p className="mb-2.5 mt-5 text-[15px] font-bold text-[#0B1B32]">
             Size <span className="text-[#F25010]">*</span>
           </p>
-          <div className="grid grid-cols-4 gap-2">
+          <div className="grid grid-cols-4 gap-2.5">
             {MANUAL_SIZES.map((size) => {
               const selected = manualSize === size.id;
               return (
@@ -510,14 +675,14 @@ export function WelcomeScreen({
                     setManualSize(size.id);
                     if (size.id === "carryon") setManualPackaging(null);
                   }}
-                  className={`relative flex flex-col items-center rounded-xl border px-1 pb-3 pt-3 text-center transition ${
+                  className={`relative flex min-h-[8.75rem] flex-col items-center rounded-3xl border px-2 pb-4 pt-4 text-center transition active:scale-[0.99] ${
                     selected
-                      ? "border-2 border-[#F25010] bg-[#FFF5F0]"
-                      : "border-neutral-200 bg-white"
+                      ? "border-2 border-[#F25010] bg-[#FFF5F0] shadow-sm"
+                      : "border border-neutral-200 bg-white"
                   }`}
                 >
                   {selected ? (
-                    <span className="absolute right-1.5 top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#F25010] text-white">
+                    <span className="absolute right-2 top-2 flex h-[18px] w-[18px] items-center justify-center rounded-full bg-[#F25010] text-white">
                       <svg width="10" height="10" viewBox="0 0 24 24" fill="none" aria-hidden>
                         <path
                           d="M5 12.5 9.2 17 19 7"
@@ -530,17 +695,23 @@ export function WelcomeScreen({
                     </span>
                   ) : null}
                   <span
-                    className={`${MANUAL_SIZE_ICON_SHELL} ${
-                      selected ? "border-[#F4C4A8]" : ""
-                    }`}
+                    className={`${
+                      selected
+                        ? MANUAL_SIZE_ICON_SHELL_SELECTED
+                        : MANUAL_SIZE_ICON_SHELL_IDLE
+                    } text-[#F25010]`}
                   >
-                    <SizeGlyph kind={size.icon} color={selected ? "#F25010" : "#0A0A0A"} />
+                    <SizeGlyph kind={size.icon} />
                   </span>
-                  <span className="mt-2 text-[13px] font-bold leading-tight text-[#0B1B32]">
+                  <span className="mt-3 text-[14px] font-bold leading-tight text-[#0A0A0A]">
                     {size.label}
                   </span>
-                  <span className="mt-0.5 text-[11px] leading-tight text-neutral-400">
-                    Up to <span className="font-bold text-[#4B5563]">{size.weight}</span>
+                  <span className="mt-1 text-[11px] leading-snug text-neutral-500">
+                    {size.dims}
+                  </span>
+                  <span className="mt-0.5 text-[11px] leading-snug text-neutral-500">
+                    Up to{" "}
+                    <span className="font-bold text-[#0A0A0A]">{size.weight}</span>
                   </span>
                 </button>
               );
@@ -562,12 +733,13 @@ export function WelcomeScreen({
                       key={choice}
                       type="button"
                       onClick={() => setManualPackaging(choice)}
-                      className={`rounded-xl border py-3 text-[15px] font-medium text-[#0B1B32] transition ${
+                      className={
                         selected
-                          ? "border-2 border-[#F25010] bg-[#FFF5F0]"
-                          : "border-neutral-200 bg-white"
-                      }`}
+                          ? "relative flex items-center justify-center rounded-xl border-2 border-[#F25010] bg-[#FFF5F0] px-5 py-3 text-sm font-medium text-[#0B1B32] transition-colors active:scale-[0.99]"
+                          : bookingSecondaryButtonClass
+                      }
                     >
+                      {selected ? <DeliveryOptionSelectedCheck /> : null}
                       {choice === "yes" ? "Yes" : "No"}
                     </button>
                   );
@@ -626,162 +798,185 @@ export function WelcomeScreen({
             ) : null}
           </div>
 
-          <button
-            type="button"
-            onClick={() => setManualDelivery("door")}
-            className={`mt-3 w-full rounded-xl border p-3.5 text-left transition ${
-              manualDelivery === "door"
-                ? "border-2 border-[#F25010] bg-[#FFF5F0]"
-                : "border-neutral-200 bg-white"
-            }`}
-          >
-            <div className="flex items-start gap-3">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-neutral-200 bg-white text-[22px] leading-none">
-                <span aria-hidden>🏠</span>
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-[15px] font-bold text-[#0B1B32]">
-                  Deliver to Door
-                </span>
-                <span className="mt-0.5 block text-[13px] text-neutral-500">
-                  Bondi Junction 2022
-                </span>
-              </span>
-              <span className="shrink-0 text-[15px] font-bold text-[#0B1B32]">
-                $11.50
-              </span>
-            </div>
-            <span
-              className={`mt-3 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-medium ${
-                manualDelivery === "door"
-                  ? "bg-white text-[#3F4A5A]"
-                  : "bg-[#F3F4F6] text-neutral-600"
-              }`}
-            >
-              <span className="text-[13px] leading-none" aria-hidden>
-                🏠
-              </span>
-              Straight to door - ATL delivery
-            </span>
-            <div className="mt-3 flex items-start justify-between gap-3 text-[13px] leading-snug text-neutral-600">
-              <span>25 Spring St, Bondi Junction NSW 2022</span>
-              <span className="shrink-0 text-right text-[#0B1B32]">
-                Delivered by <span className="font-bold">Mon, 12 Oct</span>
-              </span>
-            </div>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              setManualDelivery("parcelpoint");
-              setStorePickerOpen(true);
-            }}
-            className={`mt-3 w-full rounded-xl border p-3.5 text-left transition ${
-              manualDelivery === "parcelpoint"
-                ? "border-2 border-[#F25010] bg-[#FFF5F0]"
-                : "border-neutral-200 bg-white"
-            }`}
-          >
-            <div className="flex items-start gap-3">
-              <span
-                className={`flex h-11 w-11 shrink-0 items-center justify-center bg-white text-[22px] leading-none ${
-                  collectionStoreId
-                    ? "rounded-full"
-                    : "rounded-xl border border-neutral-200"
-                }`}
+          {(() => {
+            const doorSelected = manualDelivery === "door";
+            return (
+              <button
+                type="button"
+                onClick={() => setManualDelivery("door")}
+                className={deliveryOptionCardClass(doorSelected)}
               >
-                <span aria-hidden>📍</span>
-              </span>
-              <span className="min-w-0 flex-1 pt-0.5">
-                <span className="block text-[15px] font-bold text-[#0B1B32]">
-                  Collect from PARCELPOINT
-                </span>
-                <span className="mt-0.5 block text-[13px] text-neutral-500">
-                  They collect when they&apos;re ready
-                </span>
-              </span>
-              <span className="shrink-0 text-[15px] font-bold text-[#0B1B32]">
-                $9.95
-              </span>
-            </div>
-            {collectionStore ? (
-              <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#FDE8DC] px-2.5 py-1 text-[12px] font-medium text-[#0B1B32]">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="#F25010" aria-hidden>
-                  <path d="M12 2.2a6.2 6.2 0 0 0-6.2 6.2c0 4.6 6.2 12.4 6.2 12.4s6.2-7.8 6.2-12.4A6.2 6.2 0 0 0 12 2.2Zm0 8.3a2.1 2.1 0 1 1 0-4.2 2.1 2.1 0 0 1 0 4.2Z" />
-                </svg>
-                {collectionStore.name} · {storeSuburb(collectionStore.address)}
-              </span>
-            ) : null}
-            <div className="mt-3 flex flex-wrap gap-2">
-              {[
-                "Held until collection",
-                "Often lower cost",
-                "Hours that suit them",
-              ].map((label) => (
+                {doorSelected ? <DeliveryOptionSelectedCheck /> : null}
+                <div className="flex items-start gap-3">
+                  <DeliveryMethodIconCircle selected={doorSelected}>
+                    <span
+                      className="text-[22px] leading-none sm:text-[26px]"
+                      aria-hidden
+                    >
+                      🏠
+                    </span>
+                  </DeliveryMethodIconCircle>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[15px] font-bold text-[#0B1B32]">
+                      Deliver to Door
+                    </span>
+                    <span className="mt-0.5 block text-[13px] text-neutral-500">
+                      Bondi Junction 2022
+                    </span>
+                  </span>
+                  <span
+                    className={`shrink-0 text-[15px] font-bold text-[#0B1B32] ${
+                      doorSelected ? "pr-7" : ""
+                    }`}
+                  >
+                    $11.50
+                  </span>
+                </div>
                 <span
-                  key={label}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-medium ${
-                    manualDelivery === "parcelpoint"
+                  className={`mt-3 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-medium ${
+                    doorSelected
                       ? "border border-neutral-200 bg-white text-[#3F4A5A]"
                       : "bg-[#F3F4F6] text-neutral-600"
                   }`}
                 >
-                  {label === "Held until collection" ? (
-                    <span className="flex h-4 w-4 items-center justify-center rounded-[4px] bg-[#DCFCE7] text-[#16A34A]">
-                      <svg width="10" height="10" viewBox="0 0 24 24" fill="none" aria-hidden>
-                        <path
-                          d="M5 12.5 9.2 17 19 7"
-                          stroke="currentColor"
-                          strokeWidth="3"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
-                    </span>
-                  ) : null}
-                  {label === "Often lower cost" ? <span aria-hidden>💰</span> : null}
-                  {label === "Hours that suit them" ? <span aria-hidden>⏰</span> : null}
-                  {label}
+                  <span className="text-[13px] leading-none" aria-hidden>
+                    🏠
+                  </span>
+                  Straight to door - ATL delivery
                 </span>
-              ))}
-            </div>
-            {collectionStore ? (
-              <>
-                <div className="mt-3 flex items-start justify-between gap-3 text-[13px] leading-snug text-neutral-600">
-                  <span>{collectionStore.address}</span>
-                  <span className="shrink-0 text-right text-[#0B1B32]">
-                    Delivered by <span className="font-bold">Thu, 19 Nov</span>
+                <div className="mt-3 flex items-start justify-between gap-4 text-[13px] leading-snug text-neutral-500">
+                  <span className="min-w-0 max-w-[52%] text-left">
+                    25 Spring St, Bondi Junction NSW 2022
+                  </span>
+                  <span className="min-w-0 max-w-[48%] shrink-0 text-right">
+                    Delivered within{" "}
+                    <span className="font-bold text-[#0A0A0A]">3 business days</span>{" "}
+                    after drop off
                   </span>
                 </div>
-                <p className="mt-2 flex items-center gap-1.5 text-[13px] text-neutral-600">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden>
-                    <circle cx="12" cy="12" r="8" stroke="currentColor" strokeWidth="1.7" />
-                    <path d="M12 8v4.2l2.6 1.6" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
-                  </svg>
-                  {storeHoursLabel(collectionStore.hours)}
-                  <span className="font-semibold text-[#16A34A]">Open now</span>
-                </p>
-              </>
-            ) : null}
-          </button>
+              </button>
+            );
+          })()}
+
+          {(() => {
+            const parcelSelected = manualDelivery === "parcelpoint";
+            return (
+              <button
+                type="button"
+                onClick={() => {
+                  setManualDelivery("parcelpoint");
+                  setStorePickerOpen(true);
+                }}
+                className={deliveryOptionCardClass(parcelSelected)}
+              >
+                {parcelSelected ? <DeliveryOptionSelectedCheck /> : null}
+                <div className="flex items-start gap-3">
+                  <DeliveryMethodIconCircle selected={parcelSelected}>
+                    <span
+                      className="text-[22px] leading-none sm:text-[26px]"
+                      aria-hidden
+                    >
+                      📍
+                    </span>
+                  </DeliveryMethodIconCircle>
+                  <span className="min-w-0 flex-1 pt-0.5">
+                    <span className="block text-[15px] font-bold text-[#0B1B32]">
+                      Collect from PARCELPOINT
+                    </span>
+                    <span className="mt-0.5 block text-[13px] text-neutral-500">
+                      They collect when they&apos;re ready
+                    </span>
+                  </span>
+                  <span
+                    className={`shrink-0 text-[15px] font-bold text-[#0B1B32] ${
+                      parcelSelected ? "pr-7" : ""
+                    }`}
+                  >
+                    $9.95
+                  </span>
+                </div>
+                {collectionStore ? (
+                  <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#FDE8DC] px-2.5 py-1 text-[12px] font-medium text-[#0B1B32]">
+                    <svg
+                      width="12"
+                      height="12"
+                      viewBox="0 0 24 24"
+                      fill="#F25010"
+                      aria-hidden
+                    >
+                      <path d="M12 2.2a6.2 6.2 0 0 0-6.2 6.2c0 4.6 6.2 12.4 6.2 12.4s6.2-7.8 6.2-12.4A6.2 6.2 0 0 0 12 2.2Zm0 8.3a2.1 2.1 0 1 1 0-4.2 2.1 2.1 0 0 1 0 4.2Z" />
+                    </svg>
+                    {collectionStore.name} · {storeSuburb(collectionStore.address)}
+                  </span>
+                ) : null}
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {["Often lower cost", "Hours that suit them"].map((label) => (
+                    <span
+                      key={label}
+                      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-medium ${
+                        parcelSelected
+                          ? "border border-neutral-200 bg-white text-[#3F4A5A]"
+                          : "bg-[#F3F4F6] text-neutral-600"
+                      }`}
+                    >
+                      {label === "Often lower cost" ? (
+                        <span aria-hidden>💰</span>
+                      ) : null}
+                      {label === "Hours that suit them" ? (
+                        <span aria-hidden>⏰</span>
+                      ) : null}
+                      {label}
+                    </span>
+                  ))}
+                </div>
+                {collectionStore ? (
+                  <>
+                    <div className="mt-3 flex items-start justify-between gap-3 text-[13px] leading-snug text-neutral-600">
+                      <span>{collectionStore.address}</span>
+                      <span className="shrink-0 text-right text-[#0B1B32]">
+                        Delivered by <span className="font-bold">Thu, 19 Nov</span>
+                      </span>
+                    </div>
+                    <p className="mt-2 flex items-center gap-1.5 text-[13px] text-neutral-600">
+                      <svg
+                        width="14"
+                        height="14"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        aria-hidden
+                      >
+                        <circle
+                          cx="12"
+                          cy="12"
+                          r="8"
+                          stroke="currentColor"
+                          strokeWidth="1.7"
+                        />
+                        <path
+                          d="M12 8v4.2l2.6 1.6"
+                          stroke="currentColor"
+                          strokeWidth="1.7"
+                          strokeLinecap="round"
+                        />
+                      </svg>
+                      {storeHoursLabel(collectionStore.hours)}
+                      <span className="font-semibold text-[#16A34A]">
+                        Open now
+                      </span>
+                    </p>
+                  </>
+                ) : null}
+              </button>
+            );
+          })()}
         </div>
 
         <footer className="flex shrink-0 items-center justify-between gap-3 border-t border-neutral-200 px-4 py-3 sm:px-5">
-          <button
-            type="button"
-            onClick={exitWelcomeHub}
-            className="rounded-lg border border-neutral-300 bg-white px-5 py-2.5 text-[15px] font-medium text-[#0B1B32]"
-          >
-            Back
-          </button>
-          <button
-            type="button"
+          <BookingSecondaryButton label="Back" onClick={exitWelcomeHub} />
+          <BookingPrimaryButton
+            label="Next"
             onClick={() => setScreen("manualSender")}
-            className="rounded-lg bg-brand-black px-6 py-2.5 text-[15px] font-medium text-white"
-          >
-            Next
-          </button>
+          />
         </footer>
         {storePickerOpen ? (
           <CollectStorePicker
@@ -808,7 +1003,7 @@ export function WelcomeScreen({
   if (screen === "manualSender") {
     const updateSenderPhone = (value: string) => {
       const rest = mobileRestDigits(value);
-      setSenderPhone(formatMobileRest(rest));
+      setSenderPhone(formatAuMobileLocalDisplay(rest));
       const normalized = `04${rest}`;
       const known = lookupSenderByMobile(normalized);
       if (known) {
@@ -842,7 +1037,7 @@ export function WelcomeScreen({
             fill in matching fields.
           </p>
 
-          <div className="mt-5 space-y-5">
+          <div className="mt-5 space-y-4">
             <ManualInput
               label="Business Name (optional)"
               value={senderBusiness}
@@ -878,20 +1073,14 @@ export function WelcomeScreen({
         </div>
 
         <footer className="flex shrink-0 items-center justify-between gap-3 border-t border-neutral-200 px-4 py-3 sm:px-5">
-          <button
-            type="button"
+          <BookingSecondaryButton
+            label="Back"
             onClick={() => setScreen("manual")}
-            className="rounded-lg border border-neutral-300 bg-white px-5 py-2.5 text-[15px] font-medium text-[#0B1B32]"
-          >
-            Back
-          </button>
-          <button
-            type="button"
+          />
+          <BookingPrimaryButton
+            label="Next"
             onClick={() => setScreen("manualReceiver")}
-            className="rounded-lg bg-brand-black px-6 py-2.5 text-[15px] font-medium text-white"
-          >
-            Next
-          </button>
+          />
         </footer>
       </div>
     );
@@ -900,7 +1089,7 @@ export function WelcomeScreen({
   if (screen === "manualReceiver") {
     const updateReceiverMobile = (value: string) => {
       const rest = mobileRestDigits(value);
-      setReceiverMobile(formatMobileRest(rest));
+      setReceiverMobile(formatAuMobileLocalDisplay(rest));
     };
 
     return (
@@ -918,7 +1107,7 @@ export function WelcomeScreen({
             Enter who will receive the parcel and how to reach them.
           </p>
 
-          <div className="mt-5 space-y-5">
+          <div className="mt-5 space-y-4">
             <ManualInput
               label="Business Name (optional)"
               value={receiverBusiness}
@@ -963,20 +1152,14 @@ export function WelcomeScreen({
         </div>
 
         <footer className="flex shrink-0 items-center justify-between gap-3 border-t border-neutral-200 px-4 py-3 sm:px-5">
-          <button
-            type="button"
+          <BookingSecondaryButton
+            label="Back"
             onClick={() => setScreen("manualSender")}
-            className="rounded-lg border border-neutral-300 bg-white px-5 py-2.5 text-[15px] font-medium text-[#0B1B32]"
-          >
-            Back
-          </button>
-          <button
-            type="button"
+          />
+          <BookingPrimaryButton
+            label="Next"
             onClick={() => setScreen("manualContents")}
-            className="rounded-lg bg-brand-black px-6 py-2.5 text-[15px] font-medium text-white"
-          >
-            Next
-          </button>
+          />
         </footer>
       </div>
     );
@@ -984,9 +1167,9 @@ export function WelcomeScreen({
 
   if (screen === "manualContents") {
     const addonsEnabled = Number(parcelValue) > 0;
-    const selectedCategory =
-      CONTENTS_CATEGORIES.find((category) => category.id === contentsCategory) ??
-      CONTENTS_CATEGORIES[0];
+    const selectedCategory = contentsCategory
+      ? CONTENTS_CATEGORIES.find((category) => category.id === contentsCategory)
+      : undefined;
 
     const updateParcelValue = (value: string) => {
       const cleaned = value.replace(/[^\d.]/g, "");
@@ -1021,9 +1204,7 @@ export function WelcomeScreen({
 
           <div className="mt-5 space-y-5">
             <div className="block">
-              <span className="mb-2 block text-[15px] font-bold text-[#0B1B32]">
-                What&apos;s Inside?
-              </span>
+              <span className={bookingFieldLabelClass}>What&apos;s Inside?</span>
               <div className="relative">
                 {contentsMenuOpen ? (
                   <button
@@ -1035,30 +1216,35 @@ export function WelcomeScreen({
                 ) : null}
                 <button
                   type="button"
-                  aria-label="What's Inside?"
+                  role="combobox"
+                  aria-label="Parcel contents type"
                   aria-expanded={contentsMenuOpen}
+                  aria-autocomplete="none"
                   onClick={() => setContentsMenuOpen((open) => !open)}
-                  className={`relative z-20 flex w-full items-center gap-2.5 rounded-xl border bg-white px-3.5 py-3 text-left text-[15px] font-medium text-[#0B1B32] ${
+                  className={`relative z-20 ${bookingSelectTriggerClass} ${
                     contentsMenuOpen
-                      ? "border-[#8EA0FF] ring-2 ring-[#E6EAFF]"
-                      : "border-neutral-200"
+                      ? "border-[#0A0A0A] ring-2 ring-[#0A0A0A]/20"
+                      : ""
                   }`}
                 >
-                  <span className="flex w-5 shrink-0 items-center justify-center">
-                    {selectedCategory.icon}
-                  </span>
-                  <span className="min-w-0 flex-1">{selectedCategory.label}</span>
                   <span
-                    className={`text-neutral-500 transition ${contentsMenuOpen ? "rotate-180" : ""}`}
+                    className="line-clamp-1 min-w-0 flex-1 pr-2 text-[#0A0A0A]"
                   >
-                    <ChevronDownIcon />
+                    {selectedCategory?.label ?? "Select contents type..."}
+                  </span>
+                  <span
+                    className={`ml-3 shrink-0 text-neutral-600 opacity-90 transition-transform duration-200 ${
+                      contentsMenuOpen ? "rotate-180" : ""
+                    }`}
+                  >
+                    <ChevronDownIcon size={20} />
                   </span>
                 </button>
                 {contentsMenuOpen ? (
                   <div
                     role="listbox"
-                    aria-label="What's Inside?"
-                    className="absolute left-0 right-0 top-[calc(100%+6px)] z-20 max-h-64 overflow-y-auto rounded-xl border border-neutral-200 bg-white py-1 shadow-lg"
+                    aria-label="Parcel contents type"
+                    className="absolute left-0 right-0 top-[calc(100%+6px)] z-20 max-h-64 min-w-full overflow-y-auto rounded-xl border border-neutral-200 bg-white p-1.5 shadow-[0_4px_12px_rgba(15,23,42,0.08)]"
                   >
                     {CONTENTS_CATEGORIES.map((category) => {
                       const selected = category.id === contentsCategory;
@@ -1072,8 +1258,8 @@ export function WelcomeScreen({
                             setContentsCategory(category.id);
                             setContentsMenuOpen(false);
                           }}
-                          className={`flex w-full items-center gap-2.5 px-3.5 py-2.5 text-left text-[15px] text-[#0B1B32] ${
-                            selected ? "bg-[#FFF1E8]" : "hover:bg-[#F7F8FA]"
+                          className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-[14px] font-medium text-[#0A0A0A] ${
+                            selected ? "bg-[#F7F8FA]" : "hover:bg-[#F7F8FA]"
                           }`}
                         >
                           <span className="flex w-5 shrink-0 items-center justify-center">
@@ -1089,19 +1275,10 @@ export function WelcomeScreen({
               </div>
             </div>
 
-            <label className="block">
-              <span className="mb-2 block text-[15px] font-bold text-[#0B1B32]">
-                Parcel Value ($) <span className="text-[#F25010]">*</span>
-              </span>
-              <input
-                type="text"
-                inputMode="decimal"
-                value={parcelValue}
-                onChange={(event) => updateParcelValue(event.target.value)}
-                aria-label="Parcel Value ($)"
-                className="w-full rounded-xl border border-neutral-200 bg-white px-3.5 py-3 text-[15px] text-[#0B1B32] outline-none focus:border-[#0B1B32]"
-              />
-            </label>
+            <ManualParcelValueField
+              value={parcelValue}
+              onChange={updateParcelValue}
+            />
 
             <div className="space-y-3">
               {addonsEnabled ? (
@@ -1159,7 +1336,7 @@ export function WelcomeScreen({
               <button
                 type="button"
                 onClick={() => setProhibitedOpen(true)}
-                className="mt-2 pl-7 text-left text-[14px] font-semibold text-[#F25010]"
+                className="mt-2 pl-7 text-left text-[13px] font-semibold text-[#F25010] underline underline-offset-2 hover:text-[#D9440E]"
               >
                 See What Cannot Be Sent
               </button>
@@ -1168,20 +1345,14 @@ export function WelcomeScreen({
         </div>
 
         <footer className="flex shrink-0 items-center justify-between gap-3 border-t border-neutral-200 px-4 py-3 sm:px-5">
-          <button
-            type="button"
+          <BookingSecondaryButton
+            label="Back"
             onClick={() => setScreen("manualReceiver")}
-            className="rounded-lg border border-neutral-300 bg-white px-5 py-2.5 text-[15px] font-medium text-[#0B1B32]"
-          >
-            Back
-          </button>
-          <button
-            type="button"
+          />
+          <BookingPrimaryButton
+            label="Next"
             onClick={() => setScreen("manualPrice")}
-            className="rounded-lg bg-brand-black px-6 py-2.5 text-[15px] font-medium text-white"
-          >
-            Next
-          </button>
+          />
         </footer>
         {prohibitedOpen ? (
           <ProhibitedGoodsDialog onClose={() => setProhibitedOpen(false)} />
@@ -1201,6 +1372,7 @@ export function WelcomeScreen({
       signatureAmount,
       packagingAmount,
       protectionAmount,
+      gstAmount,
       totalAmount,
     } = computeManualPriceParts({
       manualDelivery,
@@ -1251,6 +1423,10 @@ export function WelcomeScreen({
               label="Parcel Protection"
               amount={formatManualMoney(protectionAmount)}
             />
+            <PriceLine
+              label="GST (10%)"
+              amount={formatManualMoney(gstAmount)}
+            />
             <div className="border-t border-neutral-200 pt-3.5">
               <PriceLine label="Total" amount={totalLabel} strong />
             </div>
@@ -1265,21 +1441,16 @@ export function WelcomeScreen({
         </div>
 
         <footer className="flex shrink-0 items-center justify-between gap-3 border-t border-neutral-200 px-4 py-3 sm:px-5">
-          <button
-            type="button"
+          <BookingSecondaryButton
+            label="Back"
             onClick={() => setScreen("manualContents")}
-            className="rounded-lg border border-neutral-300 bg-white px-5 py-2.5 text-[15px] font-medium text-[#0B1B32]"
-          >
-            Back
-          </button>
-          <button
-            type="button"
+          />
+          <BookingPrimaryButton
+            label="Complete"
+            showArrow={false}
             disabled={!manualPaymentReady}
             onClick={() => setScreen("manualBooked")}
-            className="rounded-lg bg-brand-black px-6 py-2.5 text-[15px] font-medium text-white disabled:bg-[#4B5563] disabled:opacity-45"
-          >
-            Complete
-          </button>
+          />
         </footer>
       </div>
     );
@@ -1425,29 +1596,16 @@ export function WelcomeScreen({
 
           <button
             type="button"
-            onClick={() => window.print()}
-            className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg border border-neutral-300 bg-white py-3 text-[15px] font-semibold text-[#0B1B32]"
+            onClick={goHomeFromManualBooked}
+            className="mt-5 flex h-11 w-full items-center justify-center rounded-2xl bg-[#F25010] text-sm font-semibold text-white transition-all hover:bg-[#D4450E] active:scale-[0.98] active:bg-[#B83B0C] sm:h-12 sm:text-base"
           >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden>
-              <path
-                d="M7 8V3.5h10V8M7 17H5.5A1.5 1.5 0 0 1 4 15.5v-5A1.5 1.5 0 0 1 5.5 9h13A1.5 1.5 0 0 1 20 10.5v5a1.5 1.5 0 0 1-1.5 1.5H17"
-                stroke="currentColor"
-                strokeWidth="1.7"
-                strokeLinejoin="round"
-              />
-              <path
-                d="M7 14h10v6.5H7V14Z"
-                stroke="currentColor"
-                strokeWidth="1.7"
-                strokeLinejoin="round"
-              />
-            </svg>
-            Print Label
+            Back to home
           </button>
+
           {legacyFormOnly ? (
             <button
               type="button"
-              onClick={resetManualBooking}
+              onClick={() => resetManualBooking()}
               className="mt-3 w-full rounded-lg border border-neutral-300 bg-white py-3.5 text-[15px] font-semibold text-[#0B1B32]"
             >
               Book another parcel
@@ -1554,15 +1712,23 @@ export function WelcomeScreen({
 }
 
 function mobileRestDigits(value: string): string {
-  let text = value.trim();
-  text = text.replace(/^\+?\s*61\s*4?/, "");
-  return text.replace(/\D/g, "").slice(0, 8);
+  let digits = value.replace(/\D/g, "");
+  if (digits.startsWith("61")) digits = digits.slice(2);
+  if (digits.startsWith("0")) digits = digits.slice(1);
+  if (digits.startsWith("4")) digits = digits.slice(1);
+  return digits.slice(0, 8);
 }
 
 function formatMobileRest(digits: string): string {
   if (digits.length <= 2) return digits;
   if (digits.length <= 5) return `${digits.slice(0, 2)} ${digits.slice(2)}`;
   return `${digits.slice(0, 2)} ${digits.slice(2, 5)} ${digits.slice(5)}`;
+}
+
+function formatAuMobileLocalDisplay(rest8: string): string {
+  const rest = rest8.replace(/\D/g, "").slice(0, 8);
+  if (!rest) return "";
+  return `04${formatMobileRest(rest)}`;
 }
 
 const CONTENTS_CATEGORIES = [
@@ -1602,9 +1768,15 @@ function CheckIcon() {
   );
 }
 
-function ChevronDownIcon() {
+function ChevronDownIcon({ size = 16 }: { size?: number }) {
   return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden>
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden
+    >
       <path
         d="M6 9l6 6 6-6"
         stroke="currentColor"
@@ -1616,27 +1788,46 @@ function ChevronDownIcon() {
   );
 }
 
-function PenIcon() {
+function PenIcon({ size = 18 }: { size?: number }) {
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden>
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden
+    >
       <path
         d="M4 20h4l10.5-10.5a1.8 1.8 0 0 0 0-2.5l-.5-.5a1.8 1.8 0 0 0-2.5 0L5 17v3Z"
         stroke="currentColor"
-        strokeWidth="1.6"
+        strokeWidth="2"
+        strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <path d="M13 7.5 16.5 11" stroke="currentColor" strokeWidth="1.6" />
+      <path
+        d="M13 7.5 16.5 11"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
     </svg>
   );
 }
 
-function ShieldIcon() {
+function ShieldIcon({ size = 18 }: { size?: number }) {
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden>
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden
+    >
       <path
         d="M12 3.5 19 6.5v5.2c0 4.2-2.8 7.2-7 8.8-4.2-1.6-7-4.6-7-8.8V6.5L12 3.5Z"
         stroke="currentColor"
-        strokeWidth="1.6"
+        strokeWidth="2"
+        strokeLinecap="round"
         strokeLinejoin="round"
       />
     </svg>
@@ -1648,25 +1839,176 @@ function storeSuburb(address: string) {
   return locality.replace(/\s+(NSW|QLD|VIC|SA|WA|TAS|NT|ACT)\s+\d{4}$/, "");
 }
 
+function storeStreetLine(address: string) {
+  const parts = address.split(",").map((part) => part.trim());
+  if (parts.length <= 2) return parts[0] ?? address;
+  return parts.slice(0, -1).join(", ");
+}
+
 function storeHoursLabel(hours: string) {
   return hours.replace(/^Wed\s/, "");
 }
 
+const COLLECT_AREA_LABEL = "Melbourne 3000";
+
 const COLLECT_STORES = [
-  { id: "oxford-lotto", name: "Oxford St Lotto & Parcel", address: "212 Oxford St, Bondi Junction NSW 2022", km: 0.4, hours: "Wed 7am – 9pm", top: "58%", left: "62%" },
-  { id: "spring", name: "Spring St Metro Cool-Room", address: "55 Spring St, Bondi Junction NSW 2022", km: 0.6, hours: "Wed 6am – 11pm", top: "64%", left: "48%" },
-  { id: "pharmacy", name: "Oxford St Pharmacy", address: "88 Oxford St, Bondi Junction NSW 2022", km: 0.8, hours: "Wed 8am – 8pm", top: "52%", left: "70%" },
-  { id: "newsagent", name: "Bondi Junction Newsagent", address: "5 Bronte Rd, Bondi Junction NSW 2022", km: 1.2, hours: "Wed 6am – 8pm", top: "42%", left: "58%" },
-  { id: "westfield", name: "Westfield Parcel Locker", address: "500 Oxford St, Bondi Junction NSW 2022", km: 1.3, hours: "Wed 24 hours", top: "48%", left: "54%" },
-  { id: "centennial", name: "Centennial Park Kiosk", address: "Grand Dr, Centennial Park NSW 2021", km: 1.4, hours: "Wed 7am – 6pm", top: "72%", left: "36%" },
-  { id: "edgecliff", name: "Edgecliff Collect", address: "203 New South Head Rd, Edgecliff NSW 2027", km: 1.5, hours: "Wed 8am – 7pm", top: "28%", left: "44%" },
-  { id: "beach", name: "Bondi Beach News", address: "78 Campbell Pde, Bondi Beach NSW 2026", km: 1.6, hours: "Wed 7am – 9pm", top: "78%", left: "74%" },
-  { id: "waverley", name: "Waverley Parcel Point", address: "99 Ebley St, Bondi Junction NSW 2022", km: 1.7, hours: "Wed 9am – 6pm", top: "36%", left: "76%" },
-  { id: "bronte", name: "Bronte Post Shop", address: "113 Macpherson St, Bronte NSW 2024", km: 1.8, hours: "Wed 8am – 5pm", top: "70%", left: "80%" },
-  { id: "paddington", name: "Paddington Locker", address: "12 Oxford St, Paddington NSW 2021", km: 1.9, hours: "Wed 24 hours", top: "24%", left: "22%" },
-  { id: "randwick", name: "Randwick Collect", address: "130 Belmore Rd, Randwick NSW 2031", km: 3.4, hours: "Wed 8am – 6pm", top: "82%", left: "28%" },
-  { id: "coogee", name: "Coogee Locker", address: "200 Coogee Bay Rd, Coogee NSW 2034", km: 7.2, hours: "Wed 24 hours", top: "86%", left: "62%" },
+  {
+    id: "trenery",
+    name: "Trenery (David Jones)",
+    address: "310 Bourke St, Melbourne VIC 3000",
+    km: 0.8,
+    hours: "Tue 9:30am – 7pm",
+    top: "54%",
+    left: "46%",
+  },
+  {
+    id: "king-ink",
+    name: "King Ink Printing",
+    address: "Shop 3, Ground floor, 520 Collins St, Melbourne VIC 3000",
+    km: 1.4,
+    hours: "Tue 9am – 4:30pm",
+    top: "62%",
+    left: "58%",
+  },
+  {
+    id: "bourke-news",
+    name: "Bourke St News",
+    address: "250 Bourke St, Melbourne VIC 3000",
+    km: 2.3,
+    hours: "Mon 7am – 9pm",
+    top: "50%",
+    left: "40%",
+  },
+  {
+    id: "flinders",
+    name: "Flinders Parcel Locker",
+    address: "120 Flinders St, Melbourne VIC 3000",
+    km: 2.9,
+    hours: "24 hours",
+    top: "70%",
+    left: "52%",
+  },
+  {
+    id: "queen-vic",
+    name: "Queen Victoria Market Collect",
+    address: "513 Elizabeth St, Melbourne VIC 3000",
+    km: 4.1,
+    hours: "Tue 6am – 3pm",
+    top: "32%",
+    left: "44%",
+  },
+  {
+    id: "southbank",
+    name: "Southbank Hub",
+    address: "1 Southbank Blvd, Southbank VIC 3006",
+    km: 5.6,
+    hours: "Mon 8am – 8pm",
+    top: "78%",
+    left: "48%",
+  },
+  {
+    id: "carlton",
+    name: "Carlton Post Shop",
+    address: "217 Grattan St, Carlton VIC 3053",
+    km: 7.8,
+    hours: "Mon 9am – 5pm",
+    top: "22%",
+    left: "56%",
+  },
 ];
+
+function CollectStorePushpinIcon({ size = 22 }: { size?: number }) {
+  const gradId = useId().replace(/:/g, "");
+  const height = Math.round(size * (27 / 22));
+  return (
+    <svg
+      width={size}
+      height={height}
+      viewBox="0 0 22 27"
+      fill="none"
+      aria-hidden
+      className="block"
+    >
+      <defs>
+        <radialGradient
+          id={gradId}
+          cx="0.38"
+          cy="0.32"
+          r="0.62"
+          fx="0.32"
+          fy="0.28"
+        >
+          <stop offset="0%" stopColor="#FFA8C0" />
+          <stop offset="45%" stopColor="#EA5C75" />
+          <stop offset="100%" stopColor="#CF3D5A" />
+        </radialGradient>
+      </defs>
+      <circle cx="11" cy="9.2" r="7.2" fill={`url(#${gradId})`} />
+      <ellipse
+        cx="8.4"
+        cy="6.8"
+        rx="2.4"
+        ry="1.9"
+        fill="#fff"
+        fillOpacity="0.58"
+      />
+      <ellipse
+        cx="12.8"
+        cy="10.5"
+        rx="1"
+        ry="0.7"
+        fill="#D94D67"
+        fillOpacity="0.25"
+      />
+      <path
+        d="M10.35 16.1h1.3v7.8c0 .45-.55 1.05-.9 1.05h-.5c-.35 0-.9-.55-.9-1.05v-7.8Z"
+        fill="#9AA3AF"
+      />
+      <rect x="9.1" y="15.2" width="3.8" height="1.15" rx="0.35" fill="#C2C9D1" />
+    </svg>
+  );
+}
+
+function ParcelPointPinIcon({
+  size = 14,
+  outline = false,
+  fill = "#F25010",
+}: {
+  size?: number;
+  outline?: boolean;
+  fill?: string;
+}) {
+  if (outline) {
+    return (
+      <svg
+        width={size}
+        height={size}
+        viewBox="0 0 24 24"
+        fill="none"
+        aria-hidden
+      >
+        <path
+          d="M12 21.2s6.8-4.2 6.8-10.4a6.8 6.8 0 1 0-13.6 0c0 6.2 6.8 10.4 6.8 10.4Z"
+          stroke="#F25010"
+          strokeWidth="1.75"
+          strokeLinejoin="round"
+        />
+        <circle cx="12" cy="10.2" r="2.15" fill="#F25010" />
+      </svg>
+    );
+  }
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill={fill}
+      aria-hidden
+    >
+      <path d="M12 2.2a6.2 6.2 0 0 0-6.2 6.2c0 4.6 6.2 12.4 6.2 12.4s6.2-7.8 6.2-12.4A6.2 6.2 0 0 0 12 2.2Zm0 8.3a2.1 2.1 0 1 1 0-4.2 2.1 2.1 0 0 1 0 4.2Z" />
+    </svg>
+  );
+}
 
 function CollectStorePicker({
   query,
@@ -1693,7 +2035,6 @@ function CollectStorePicker({
   const [radiusOpen, setRadiusOpen] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(initialStoreId);
   const needle = query.trim().toLowerCase();
-  const selectedStore = COLLECT_STORES.find((store) => store.id === selectedId) ?? null;
   const stores = COLLECT_STORES.filter((store) => {
     const matchesRadius = store.km <= radius;
     const matchesQuery =
@@ -1704,39 +2045,48 @@ function CollectStorePicker({
   });
 
   return (
-    <div className="absolute inset-0 z-40 flex flex-col bg-[#F7F8FA]">
-      <div className="shrink-0 bg-white px-4 pb-3 pt-4 sm:px-5">
+    <div className="absolute inset-0 z-40 flex flex-col justify-end overflow-hidden bg-black/25 p-0 backdrop-blur-md supports-[backdrop-filter]:bg-black/20">
+      <div className="flex h-[88%] max-h-[88dvh] min-h-0 w-full flex-col overflow-hidden rounded-t-[20px] bg-white shadow-2xl">
+        <div className="shrink-0 bg-white px-4 pb-3 pt-5 sm:px-5">
         <div className="flex items-start justify-between gap-3">
-          <div>
+          <div className="min-w-0 flex-1">
             <p className="text-[11px] font-semibold tracking-[0.14em] text-neutral-400">
-              COLLECT
+              PARCELPOINT
             </p>
-            <h2 className="mt-0.5 text-[22px] font-bold tracking-tight text-[#0B1B32]">
-              Collect from PARCELPOINT
+            <h2 className="mt-0.5 text-[22px] font-bold leading-tight tracking-tight text-[#0A0A0A] sm:text-[24px]">
+              Select Drop-off Store
             </h2>
+            <span className="mt-3 inline-flex h-8 items-center gap-2 rounded-full border border-[#E5E5E5] bg-[#F5F5F5] px-3 text-[12px] font-medium leading-none text-[#0A0A0A]">
+              <ParcelPointPinIcon size={14} outline />
+              {COLLECT_AREA_LABEL}
+            </span>
           </div>
-        <button
-          type="button"
+          <button
+            type="button"
             aria-label="Close"
             onClick={onClose}
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-[#FFF5F0] text-[#F25010]"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#E5E5E5] bg-[#F5F5F5] text-neutral-600"
           >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden>
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 16 16"
+              fill="none"
+              aria-hidden
+              className="block shrink-0"
+            >
               <path
-                d="M6 6l12 12M18 6 6 18"
+                d="M4 4l8 8M12 4 4 12"
                 stroke="currentColor"
-                strokeWidth="1.8"
+                strokeWidth="1.5"
                 strokeLinecap="round"
+                vectorEffect="non-scaling-stroke"
               />
             </svg>
           </button>
         </div>
-        <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#F3F4F6] px-2.5 py-1 text-[12px] font-medium text-neutral-600">
-          <span aria-hidden>📍</span>
-          Bondi Junction 2022
-        </span>
-        <div className="mt-3 flex items-center gap-2">
-          <label className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-neutral-200 bg-white px-3 py-2">
+        <div className="mt-4 flex items-center gap-2">
+          <label className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-neutral-200 bg-white px-3.5 py-2.5">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden>
               <circle cx="11" cy="11" r="6.5" stroke="#9CA3AF" strokeWidth="1.7" />
               <path d="M16 16.5 20 20.5" stroke="#9CA3AF" strokeWidth="1.7" strokeLinecap="round" />
@@ -1764,7 +2114,7 @@ function CollectStorePicker({
               aria-label="Search radius"
               aria-expanded={radiusOpen}
               onClick={() => setRadiusOpen((open) => !open)}
-              className="relative z-20 flex items-center gap-2 rounded-xl border border-neutral-200 bg-white py-2 pl-3 pr-2.5 text-[14px] font-medium text-[#0B1B32]"
+              className="relative z-20 flex items-center gap-2 rounded-xl border border-neutral-200 bg-white py-2.5 pl-3.5 pr-2.5 text-[14px] font-medium text-[#0A0A0A]"
             >
               {radius} km
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden className="text-neutral-500">
@@ -1812,222 +2162,160 @@ function CollectStorePicker({
             ) : null}
           </div>
         </div>
-      </div>
-
-      <div className="relative h-52 shrink-0 overflow-hidden border-y border-neutral-200 bg-[#E7EEF4]">
-        <div
-          className="absolute inset-0 origin-center"
-          style={{ transform: `scale(${zoom})` }}
-        >
-          <svg className="h-full w-full" viewBox="0 0 400 240" preserveAspectRatio="xMidYMid slice" aria-hidden>
-            <rect width="400" height="240" fill="#E7EEF4" />
-            <path d="M0 40 C80 20 120 90 0 120 Z" fill="#C5DCEF" />
-            <path d="M0 150 C70 130 90 210 0 230 Z" fill="#B7D4C8" />
-            <rect x="250" y="20" width="70" height="46" rx="8" fill="#C8E6C9" />
-            <g stroke="#FFFFFF" strokeWidth="10" strokeLinecap="round">
-              <path d="M20 70 H380" />
-              <path d="M70 16 V220" />
-              <path d="M180 10 V220" />
-              <path d="M280 16 V220" />
-              <path d="M20 140 H380" />
-            </g>
-          </svg>
-          <span className="absolute left-[18%] top-[18%] text-[11px] font-semibold text-[#6B7280]">Double Bay</span>
-          <span className="absolute right-[8%] top-[8%] text-[11px] font-semibold text-[#6B7280]">Bellevue Hill</span>
-          <span className="absolute left-[28%] top-[42%] text-[11px] text-[#6B7280]">Cooper Park</span>
-          <span className="absolute bottom-[10%] left-[8%] text-[11px] text-[#6B7280]">Centennial Parklands</span>
-          {stores.map((store) => {
-            const selected = selectedId === store.id;
-            return (
-              <button
-                key={store.id}
-                type="button"
-                aria-label={store.name}
-                aria-pressed={selected}
-                onClick={() => setSelectedId(store.id)}
-                className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow ${
-                  selected ? "z-10 h-6 w-6 bg-[#F25010]" : "h-3.5 w-3.5 bg-[#0B1B32]"
-                }`}
-                style={{ top: store.top, left: store.left }}
-              />
-            );
-          })}
         </div>
-        <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-[12px] font-semibold text-[#0B1B32] shadow">
-          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#F25010] text-[11px] text-white">
+
+        <div className="relative h-[212px] shrink-0 overflow-hidden bg-[#E8EDF2] sm:h-[236px]">
+        <CollectStoreMap
+          radiusKm={radius}
+          stores={stores}
+          selectedId={selectedId}
+          onSelectStore={(id) => {
+            setSelectedId(id);
+            onConfirm(id);
+          }}
+          zoom={zoom}
+        />
+        <span className="pointer-events-none absolute bottom-3 left-3 z-10 inline-flex items-center gap-2 rounded-full bg-white px-2.5 py-1.5 text-[13px] font-medium text-[#0A0A0A] shadow-[0_2px_8px_rgba(15,23,42,0.12)]">
+          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#FFE8DE] text-[12px] font-bold leading-none text-[#F25010]">
             {stores.length}
           </span>
           on map
         </span>
-        <div className="absolute bottom-3 right-3 flex flex-col overflow-hidden rounded-lg bg-white shadow">
-          <button
-            type="button"
-            aria-label="Zoom in"
-            onClick={() => setZoom((value) => Math.min(1.6, value + 0.2))}
-            className="px-2.5 py-1.5 text-[16px] font-semibold text-[#0B1B32]"
-          >
-            +
-        </button>
-          <button
-            type="button"
-            aria-label="Zoom out"
-            onClick={() => setZoom((value) => Math.max(1, value - 0.2))}
-            className="border-t border-neutral-200 px-2.5 py-1.5 text-[16px] font-semibold text-[#0B1B32]"
-          >
-            −
-          </button>
+        {!process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY?.trim() ? (
+          <div className="absolute right-2 top-1/2 z-10 flex -translate-y-1/2 flex-col overflow-hidden rounded-[2px] border border-neutral-200 bg-white shadow-[0_1px_4px_rgba(0,0,0,0.3)]">
+            <button
+              type="button"
+              aria-label="Zoom in"
+              onClick={() => setZoom((value) => Math.min(1.6, value + 0.2))}
+              className="flex h-[34px] w-[34px] items-center justify-center text-[18px] leading-none text-neutral-700"
+            >
+              +
+            </button>
+            <button
+              type="button"
+              aria-label="Zoom out"
+              onClick={() => setZoom((value) => Math.max(1, value - 0.2))}
+              className="flex h-[34px] w-[34px] items-center justify-center border-t border-neutral-200 text-[18px] leading-none text-neutral-700"
+            >
+              −
+            </button>
+          </div>
+        ) : null}
         </div>
-      </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3 sm:px-5">
-        <div className="flex items-baseline justify-between">
-          <p className="text-[11px] font-semibold tracking-[0.12em] text-neutral-400">
-            NEARBY STORES
-          </p>
-          <p className="text-[12px] text-neutral-500">{stores.length} available</p>
-      </div>
-        <div className="mt-2 space-y-2">
+        <div className="store-picker-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain bg-white px-4 pb-4 pt-3 sm:px-5">
+          <div className="space-y-2.5 pb-1">
           {stores.length === 0 ? (
             <p className="py-6 text-center text-[14px] text-neutral-500">
               No stores in this area
             </p>
           ) : (
-            stores.map((store) => {
-              const selected = selectedId === store.id;
-              const schedule = storeSchedule(store.hours);
-              return (
+            stores.map((store) => (
                 <div
                   key={store.id}
-                  className={`relative rounded-xl border px-3 py-3 ${
-                    selected
-                      ? "border-2 border-[#F25010] bg-[#FFF5F0]"
-                      : "border-neutral-200 bg-white"
-                  }`}
+                  className="rounded-2xl border border-neutral-200/90 bg-white px-3.5 py-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]"
                 >
-                  {selected ? (
-                    <span className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-[#F25010] text-white">
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden>
-                        <path
-                          d="M5 12.5 9.2 17 19 7"
-                          stroke="currentColor"
-                          strokeWidth="2.6"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
+                  <div className="flex items-stretch gap-2.5">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center self-start rounded-full bg-[#ECEFF3]">
+                      <CollectStorePushpinIcon size={15} />
                     </span>
-                  ) : null}
-                  <div className="flex items-start gap-2.5">
                     <button
                       type="button"
-                      onClick={() => setSelectedId(store.id)}
-                      className="flex min-w-0 flex-1 items-start gap-2.5 text-left"
+                      onClick={() => {
+                        setSelectedId(store.id);
+                        onConfirm(store.id);
+                      }}
+                      className="min-w-0 flex-1 text-left"
                     >
-                      <span className="mt-0.5 text-[16px] leading-none" aria-hidden>
-                        📍
+                      <span className="block text-[14px] font-bold leading-snug text-[#0A0A0A]">
+                        {store.name}
                       </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="flex items-start justify-between gap-2">
-                          <span className="text-[14px] font-bold text-[#0B1B32]">{store.name}</span>
-                          <span className="shrink-0 text-[12px] text-neutral-500">
-                            {store.km.toFixed(1)} km
-                          </span>
+                      <span className="mt-1 block text-[13px] leading-snug text-[#717171]">
+                        {storeStreetLine(store.address)}
+                      </span>
+                      <span className="mt-1.5 flex flex-wrap items-center gap-1 text-[13px] text-[#717171]">
+                        <span className="text-[11px] font-bold uppercase tracking-wide text-[#166534]">
+                          OPEN
                         </span>
-                        <span className="mt-0.5 block text-[12px] text-neutral-500">{store.address}</span>
-                        <span className="mt-1 flex items-center gap-1.5 text-[12px] text-neutral-500">
-                          <span className="font-semibold text-[#16A34A]">OPEN</span>
-                          <span aria-hidden>🕒</span>
-                          {store.hours}
-                        </span>
+                        <svg
+                          width="12"
+                          height="12"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          aria-hidden
+                          className="text-[#A3A3A3]"
+                        >
+                          <circle
+                            cx="12"
+                            cy="12"
+                            r="8"
+                            stroke="currentColor"
+                            strokeWidth="1.6"
+                          />
+                          <path
+                            d="M12 8v4.2l2.6 1.6"
+                            stroke="currentColor"
+                            strokeWidth="1.6"
+                            strokeLinecap="round"
+                          />
+                        </svg>
+                        <span>{store.hours}</span>
                       </span>
                     </button>
-                    <button
-                      type="button"
-                      aria-label={savedId === store.id ? `Remove ${store.name}` : `Save ${store.name}`}
-                      aria-pressed={savedId === store.id}
-                      onClick={() => onToggleSave(store.id)}
-                      className={savedId === store.id ? "text-[#F25010]" : "text-neutral-400"}
-                    >
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill={savedId === store.id ? "currentColor" : "none"} aria-hidden>
-                        <path
-                          d="M7 4.5h10a1 1 0 0 1 1 1V20l-6-3.2L6 20V5.5a1 1 0 0 1 1-1Z"
-                          stroke="currentColor"
-                          strokeWidth="1.6"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
-                    </button>
-                  </div>
-                  {selected ? (
-                    <div className="mt-3 rounded-lg bg-white px-3 py-2.5">
-                      <p className="text-[11px] font-semibold tracking-[0.08em] text-neutral-400">
-                        SCHEDULE
-                      </p>
-                      <div className="mt-2 flex gap-3">
-                        <span className="w-1 shrink-0 rounded-full bg-[#F25010]" />
-                        <div className="min-w-0 flex-1 space-y-1.5">
-                          {schedule.map((row) => (
-                            <div
-                              key={row.days}
-                              className="flex items-center justify-between gap-3 text-[13px] text-[#0B1B32]"
-                            >
-                              <span>{row.days}</span>
-                              <span className={row.hours === "Closed" ? "text-neutral-400" : ""}>
-                                {row.hours}
-                              </span>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
+                    <div className="flex w-10 shrink-0 flex-col items-end justify-between self-stretch">
+                      <span className="pt-0.5 text-[12px] tabular-nums leading-none text-[#717171]">
+                        {store.km.toFixed(1)} km
+                      </span>
+                      <button
+                        type="button"
+                        aria-label={
+                          savedId === store.id
+                            ? `Remove ${store.name}`
+                            : `Save ${store.name}`
+                        }
+                        aria-pressed={savedId === store.id}
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          onToggleSave(store.id);
+                        }}
+                        className={
+                          savedId === store.id
+                            ? "text-[#E85A71]"
+                            : "text-[#A3A3A3]"
+                        }
+                      >
+                        <svg
+                          width="18"
+                          height="18"
+                          viewBox="0 0 24 24"
+                          fill={savedId === store.id ? "currentColor" : "none"}
+                          aria-hidden
+                        >
+                          <path
+                            d="M7 4.5h10a1 1 0 0 1 1 1V20l-6-3.2L6 20V5.5a1 1 0 0 1 1-1Z"
+                            stroke="currentColor"
+                            strokeWidth="1.6"
+                            strokeLinejoin="round"
+                          />
+                        </svg>
+                      </button>
                     </div>
-                  ) : null}
+                  </div>
                 </div>
-              );
-            })
+            ))
           )}
+          </div>
         </div>
       </div>
-      {selectedStore ? (
-        <div className="flex shrink-0 items-center gap-3 border-t border-neutral-200 bg-white px-4 py-3 sm:px-5">
-          <div className="min-w-0 flex-1">
-            <p className="text-[11px] font-semibold tracking-[0.08em] text-neutral-400">
-              READY TO CONFIRM
-            </p>
-            <p className="truncate text-[15px] font-bold text-[#0B1B32]">{selectedStore.name}</p>
-            <p className="truncate text-[12px] text-neutral-500">{selectedStore.address}</p>
-          </div>
-          <button
-            type="button"
-            onClick={() => onConfirm(selectedStore.id)}
-            className="shrink-0 rounded-full bg-[#F25010] px-4 py-2.5 text-[14px] font-bold text-white"
-          >
-            Confirm collection point
-          </button>
-        </div>
-      ) : null}
     </div>
   );
-}
-
-function storeSchedule(hours: string) {
-  if (hours.includes("24 hours")) {
-    return [
-      { days: "Mon–Fri", hours: "24 hours" },
-      { days: "Sat", hours: "24 hours" },
-      { days: "Sun", hours: "24 hours" },
-    ];
-  }
-  const weekday = hours.replace(/^Wed\s/, "");
-  return [
-    { days: "Mon–Fri", hours: weekday },
-    { days: "Sat", hours: "9am – 5pm" },
-    { days: "Sun", hours: "Closed" },
-  ];
 }
 
 function formatManualMoney(amount: number) {
   return `$${amount.toFixed(2)}`;
 }
+
+const MANUAL_GST_RATE = 0.1;
 
 function computeManualPriceParts(input: {
   manualDelivery: "door" | "parcelpoint" | null;
@@ -2046,16 +2334,22 @@ function computeManualPriceParts(input: {
     declaredValue > 100 && input.protectionOn
       ? Math.round((declaredValue - 100) * 0.025 * 100) / 100
       : 0;
-  const totalAmount =
+  const subtotalAmount =
     Math.round(
       (deliveryAmount + signatureAmount + packagingAmount + protectionAmount) *
         100,
     ) / 100;
+  const gstAmount =
+    Math.round(subtotalAmount * MANUAL_GST_RATE * 100) / 100;
+  const totalAmount =
+    Math.round((subtotalAmount + gstAmount) * 100) / 100;
   return {
     deliveryAmount,
     signatureAmount,
     packagingAmount,
     protectionAmount,
+    gstAmount,
+    subtotalAmount,
     totalAmount,
   };
 }
@@ -2070,9 +2364,21 @@ function PriceLine({
   strong?: boolean;
 }) {
   return (
-    <div className="flex items-center justify-between gap-3 text-[15px] text-[#0B1B32]">
-      <span className={strong ? "font-bold" : "text-neutral-700"}>{label}</span>
-      <span className={strong ? "font-bold" : "font-medium"}>{amount}</span>
+    <div className="flex items-center justify-between gap-3 text-[15px]">
+      <span
+        className={strong ? "font-bold text-[#0A0A0A]" : "text-neutral-500"}
+      >
+        {label}
+      </span>
+      <span
+        className={
+          strong
+            ? "font-bold text-[#0A0A0A]"
+            : "font-medium text-[#0A0A0A]"
+        }
+      >
+        {amount}
+      </span>
     </div>
   );
 }
@@ -2091,12 +2397,12 @@ function IncludedProtectionCard({
   onConditions: () => void;
 }) {
   return (
-    <div className="flex items-center gap-3 rounded-xl border border-[#F25010] bg-[#FFF5F0] px-3.5 py-3.5">
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white text-[#5C6570]">
-        <ShieldIcon />
+    <div className="flex items-start gap-3 rounded-xl border-2 border-[#F25010] bg-[#FFF5F0] px-3.5 py-3.5 text-left">
+      <span className={addonIconShellClass}>
+        <ShieldIcon size={20} />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-[15px] font-bold text-[#0B1B32]">
+        <span className="block text-[15px] font-bold text-[#0A0A0A]">
           Parcel Protection
         </span>
         <span className="mt-0.5 block text-[13px] leading-snug text-neutral-500">
@@ -2107,10 +2413,12 @@ function IncludedProtectionCard({
           onClick={onConditions}
           className="mt-1 text-left text-[13px] font-semibold text-[#F25010] underline underline-offset-2"
         >
-          Parcel Protection Conditions
+          Parcel Protection conditions
         </button>
       </span>
-      <span className="shrink-0 text-[16px] font-bold text-[#F25010]">Included</span>
+      <span className="shrink-0 self-start pt-0.5 text-[15px] font-bold text-[#F25010]">
+        Included
+      </span>
     </div>
   );
 }
@@ -2135,30 +2443,22 @@ function SignatureCard({
           onToggle();
         }
       }}
-      className={`flex cursor-pointer items-center gap-3 rounded-xl border bg-white px-3.5 py-3.5 text-left ${
-        selected ? "border-[#F25010]" : "border-neutral-200"
-      }`}
+      className={`cursor-pointer ${addonCardSurfaceClass(selected)}`}
     >
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#F3F4F6] text-[#5C6570]">
-        <PenIcon />
+      <span className={addonIconShellClass}>
+        <PenIcon size={20} />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-[15px] font-bold text-[#0B1B32]">
+        <span className="block text-[15px] font-bold text-[#0A0A0A]">
           Signature on Delivery
         </span>
         <span className="mt-0.5 block text-[13px] leading-snug text-neutral-500">
           Recipient must sign upon delivery
         </span>
       </span>
-      <span className="flex shrink-0 items-center gap-2.5">
-        <span className="text-[15px] font-bold text-[#0B1B32]">+$3.50</span>
-        <span
-          className={`flex h-5 w-5 items-center justify-center rounded-full border-2 ${
-            selected ? "border-[#F25010]" : "border-neutral-300"
-          }`}
-        >
-          {selected ? <span className="h-2.5 w-2.5 rounded-full bg-[#F25010]" /> : null}
-        </span>
+      <span className="flex shrink-0 items-center gap-3">
+        <span className="text-[15px] font-bold text-[#0A0A0A]">$3.50</span>
+        <AddonRadioMark selected={selected} />
       </span>
     </div>
   );
@@ -2176,7 +2476,7 @@ function PaidProtectionCard({
   onConditions: () => void;
 }) {
   const fee = Math.max(0, (Number(value) - 100) * 0.025);
-  const feeLabel = `+$${fee.toFixed(2)}`;
+  const feeLabel = `$${fee.toFixed(2)}`;
 
   return (
     <div
@@ -2190,15 +2490,13 @@ function PaidProtectionCard({
           onToggle();
         }
       }}
-      className={`flex cursor-pointer items-center gap-3 rounded-xl border bg-white px-3.5 py-3.5 text-left ${
-        selected ? "border-[#F25010]" : "border-neutral-200"
-      }`}
+      className={`cursor-pointer ${addonCardSurfaceClass(selected)}`}
     >
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#F3F4F6] text-[#5C6570]">
-        <ShieldIcon />
+      <span className={addonIconShellClass}>
+        <ShieldIcon size={20} />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-[15px] font-bold text-[#0B1B32]">
+        <span className="block text-[15px] font-bold text-[#0A0A0A]">
           Parcel Protection
         </span>
         <span className="mt-0.5 block text-[13px] leading-snug text-neutral-500">
@@ -2212,18 +2510,12 @@ function PaidProtectionCard({
           }}
           className="mt-1 text-left text-[13px] font-semibold text-[#F25010] underline underline-offset-2"
         >
-          Parcel Protection Conditions
+          Parcel Protection conditions
         </button>
       </span>
-      <span className="flex shrink-0 items-center gap-2.5">
-        <span className="text-[15px] font-bold text-[#0B1B32]">{feeLabel}</span>
-        <span
-          className={`flex h-5 w-5 items-center justify-center rounded-full border-2 ${
-            selected ? "border-[#F25010]" : "border-neutral-300"
-          }`}
-        >
-          {selected ? <span className="h-2.5 w-2.5 rounded-full bg-[#F25010]" /> : null}
-        </span>
+      <span className="flex shrink-0 items-center gap-3">
+        <span className="text-[15px] font-bold text-[#0A0A0A]">{feeLabel}</span>
+        <AddonRadioMark selected={selected} />
       </span>
     </div>
   );
@@ -2553,6 +2845,33 @@ const PROHIBITED_GOODS: { title: string; detail: string; icon: ReactNode }[] = [
   },
 ];
 
+function ManualParcelValueField({
+  value,
+  onChange,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  const inputId = useId();
+  return (
+    <div className="block min-w-0">
+      <label htmlFor={inputId} className={bookingFieldLabelClass}>
+        Parcel Value ($) <span className="text-[#F25010]">*</span>
+      </label>
+      <input
+        id={inputId}
+        type="text"
+        inputMode="decimal"
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        placeholder="0.00"
+        aria-label="Parcel Value ($)"
+        className={bookingInputClass}
+      />
+    </div>
+  );
+}
+
 function ManualInput({
   label,
   required,
@@ -2566,19 +2885,51 @@ function ManualInput({
   onChange: (value: string) => void;
   placeholder: string;
 }) {
+  const inputId = useId();
   return (
-    <label className="block min-w-0">
-      <span className="mb-2 block text-[15px] font-bold text-[#0B1B32]">
-        {label} {required ? <span className="text-[#F25010]">*</span> : null}
-      </span>
+    <div className="block min-w-0">
+      <label htmlFor={inputId} className={bookingFieldLabelClass}>
+        {label}{" "}
+        {required ? <span className="text-[#F25010]">*</span> : null}
+      </label>
       <input
+        id={inputId}
         type="text"
         value={value}
         placeholder={placeholder}
         onChange={(event) => onChange(event.target.value)}
-        className="w-full rounded-xl border border-neutral-200 bg-white px-3.5 py-3 text-[15px] text-[#0B1B32] outline-none placeholder:text-neutral-400 focus:border-[#0B1B32]"
+        className={bookingInputClass}
       />
-    </label>
+    </div>
+  );
+}
+
+function AustralianFlagIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 90 60"
+      width={24}
+      height={16}
+      className={`shrink-0 rounded-[2px] ring-1 ring-black/10 ${className ?? ""}`}
+      aria-hidden
+    >
+      <rect width="90" height="60" fill="#012169" />
+      <path stroke="#fff" strokeWidth="7" d="M0 0 45 30M45 0 0 30M22.5 0v30M0 15h45" />
+      <path
+        stroke="#C8102E"
+        strokeWidth="4"
+        d="M0 0 45 30M45 0 0 30M22.5 0v30M0 15h45"
+      />
+      <circle fill="#fff" cx="58" cy="12" r="4" />
+      <circle fill="#fff" cx="72" cy="10" r="2.5" />
+      <circle fill="#fff" cx="78" cy="22" r="2.5" />
+      <circle fill="#fff" cx="70" cy="32" r="2.5" />
+      <circle fill="#fff" cx="58" cy="28" r="2" />
+      <polygon
+        fill="#fff"
+        points="50,48 53,56 61,56 55,61 57,69 50,64 43,69 45,61 39,56 47,56"
+      />
+    </svg>
   );
 }
 
@@ -2589,24 +2940,31 @@ function ManualAuMobileField({
   value: string;
   onChange: (value: string) => void;
 }) {
+  const inputId = useId();
   return (
-    <label className="block min-w-0">
-      <span className="mb-2 block text-[15px] font-bold text-[#0B1B32]">
+    <div className="block min-w-0">
+      <label htmlFor={inputId} className={bookingFieldLabelClass}>
         Mobile <span className="text-[#F25010]">*</span>
-      </span>
-      <div className="flex items-center gap-1.5 rounded-xl border border-neutral-200 bg-white px-3.5 py-3 focus-within:border-[#0B1B32]">
-        <span className="shrink-0 text-[15px] text-[#0B1B32]">+61 4</span>
-        <input
-          type="tel"
-          inputMode="numeric"
-          value={value}
-          onChange={(event) => onChange(event.target.value)}
-          placeholder="12 345 678"
-          aria-label="Mobile"
-          className="min-w-0 flex-1 bg-transparent text-[15px] text-[#0B1B32] outline-none placeholder:text-neutral-400"
-        />
+      </label>
+      <div className="flex h-11 overflow-hidden rounded-xl border border-neutral-200 bg-white focus-within:border-[#0A0A0A] focus-within:ring-2 focus-within:ring-[#0A0A0A]/20">
+        <span className="flex h-full shrink-0 items-center gap-2 border-r border-neutral-200 bg-[#F7F8FA] px-3">
+          <AustralianFlagIcon />
+          <span className="text-[14px] font-medium text-neutral-600">+61</span>
+        </span>
+        <div className="flex h-full min-w-0 flex-1 items-center px-3">
+          <input
+            id={inputId}
+            type="tel"
+            inputMode="numeric"
+            value={value}
+            onChange={(event) => onChange(event.target.value)}
+            placeholder="0412 345 678"
+            aria-label="Mobile"
+            className="min-w-0 flex-1 bg-transparent text-[14px] text-[#0A0A0A] outline-none placeholder:text-neutral-300"
+          />
+        </div>
       </div>
-    </label>
+    </div>
   );
 }
 
@@ -2624,83 +2982,64 @@ const MANUAL_ADDRESSES = [
   "201 Latrobe Tce, Paddington QLD 4064",
 ];
 
-const MANUAL_SIZE_ICON_SHELL =
-  "flex h-10 w-10 items-center justify-center rounded-[14px] border border-neutral-200 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.06)]";
+const MANUAL_SIZE_ICON_SHELL_IDLE =
+  "flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-2xl bg-white ring-1 ring-inset ring-neutral-200/90";
+
+const MANUAL_SIZE_ICON_SHELL_SELECTED =
+  "flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-2xl bg-white shadow-sm ring-1 ring-inset ring-primary/30";
 
 const MANUAL_SIZES = [
-  { id: "satchel", label: "Satchel", limit: "Up to 500g", weight: "500g", icon: "satchel" as const },
-  { id: "shoebox", label: "Shoebox", limit: "Up to 3kg", weight: "3kg", icon: "box" as const },
-  { id: "briefcase", label: "Briefcase", limit: "Up to 5kg", weight: "5kg", icon: "case" as const },
-  { id: "carryon", label: "Carry On", limit: "Up to 12kg", weight: "12kg", icon: "luggage" as const },
+  {
+    id: "satchel",
+    label: "Satchel",
+    limit: "Up to 500g",
+    dims: "25x15x5 cm",
+    weight: "500g",
+    icon: "satchel" as const,
+  },
+  {
+    id: "shoebox",
+    label: "Shoebox",
+    limit: "Up to 3kg",
+    dims: "30x25x15 cm",
+    weight: "3kg",
+    icon: "box" as const,
+  },
+  {
+    id: "briefcase",
+    label: "Briefcase",
+    limit: "Up to 5kg",
+    dims: "40x30x15 cm",
+    weight: "5kg",
+    icon: "case" as const,
+  },
+  {
+    id: "carryon",
+    label: "Carry On",
+    limit: "Up to 12kg",
+    dims: "55x40x20 cm",
+    weight: "12kg",
+    icon: "luggage" as const,
+  },
 ];
 
 function SizeGlyph({
   kind,
-  color,
 }: {
   kind: (typeof MANUAL_SIZES)[number]["icon"];
-  color: string;
 }) {
-  const stroke = {
-    stroke: color,
-    strokeWidth: 2,
-    strokeLinecap: "round" as const,
-    strokeLinejoin: "round" as const,
-  };
-  return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden>
-      {kind === "satchel" ? (
-        <>
-          <path d="M6.5 10.5 12 7l5.5 3.5V18.5H6.5V10.5Z" {...stroke} />
-          <path d="M10.2 14.8c.9.7 2.7.7 3.6 0" {...stroke} />
-        </>
-      ) : null}
-      {kind === "box" ? (
-        <>
-          <path d="M4.5 8.5 12 5l7.5 3.5L12 12 4.5 8.5" {...stroke} />
-          <path d="M4.5 8.5V16L12 19.5 19.5 16V8.5" {...stroke} />
-          <path d="M12 5v7" {...stroke} />
-        </>
-      ) : null}
-      {kind === "case" ? (
-        <>
-          <rect
-            x="6.25"
-            y="11.25"
-            width="11.5"
-            height="6.75"
-            rx="1.6"
-            stroke={color}
-            strokeWidth={2}
-          />
-          <path d="M10 11.25V9.6a2 2 0 0 1 4 0v1.65" {...stroke} />
-          <path d="M9.4 14.4v3M14.6 14.4v3" {...stroke} />
-        </>
-      ) : null}
-      {kind === "luggage" ? (
-        <>
-          <path d="M3.5 15.25 5.75 13.75 8 15.25 5.75 16.75 3.5 15.25Z" {...stroke} />
-          <path
-            d="M3.5 15.25V17.75L5.75 19.25 8 17.75V15.25"
-            {...stroke}
-          />
-          <path d="M5.75 13.75v3" {...stroke} />
-          <path
-            d="M11.5 15.25 13.75 13.75 16 15.25 13.75 16.75 11.5 15.25Z"
-            {...stroke}
-          />
-          <path
-            d="M11.5 15.25V17.75l2.25 1.5L16 17.75V15.25"
-            {...stroke}
-          />
-          <path d="M13.75 13.75v3" {...stroke} />
-          <path d="M7.5 9 9.75 7.5 12 9 9.75 10.5 7.5 9Z" {...stroke} />
-          <path d="M7.5 9V11.5l2.25 1.5L12 11.5V9" {...stroke} />
-          <path d="M9.75 7.5v3" {...stroke} />
-        </>
-      ) : null}
-    </svg>
-  );
+  switch (kind) {
+    case "satchel":
+      return <ParcelIconSatchel className="shrink-0" />;
+    case "box":
+      return <ParcelIconShoebox className="shrink-0" />;
+    case "case":
+      return <ParcelIconBriefcase className="shrink-0" />;
+    case "luggage":
+      return <ParcelIconCarryOn className="shrink-0" />;
+    default:
+      return null;
+  }
 }
 
 function SearchIcon() {

@@ -1,5 +1,7 @@
 "use client";
 
+import { OnlineCardPaymentForm } from "./OnlineCardPaymentForm";
+
 function CardIcon() {
   return (
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden>
@@ -26,15 +28,27 @@ function WalletIcon({ label }: { label: string }) {
 }
 
 function RadioMark({ selected }: { selected: boolean }) {
-  if (selected) {
-    return (
-      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 border-[#F25010]">
-        <span className="h-2.5 w-2.5 rounded-full bg-[#F25010]" />
-      </span>
-    );
-  }
   return (
-    <span className="h-5 w-5 shrink-0 rounded-full border-2 border-neutral-300" />
+    <span
+      className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${
+        selected
+          ? "bg-[#F25010] text-white"
+          : "border-2 border-neutral-300 bg-white"
+      }`}
+      aria-hidden
+    >
+      {selected ? (
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
+          <path
+            d="M5 12.5 9.2 17 19 7"
+            stroke="currentColor"
+            strokeWidth="2.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      ) : null}
+    </span>
   );
 }
 
@@ -90,6 +104,8 @@ export function OnlinePaymentSubOptions({
         </span>
         <RadioMark selected={selected === "card"} />
       </button>
+
+      {selected === "card" ? <OnlineCardPaymentForm embedded /> : null}
 
       <div
         className={`flex w-full items-center gap-3 rounded-xl border border-neutral-200 bg-neutral-50 opacity-80 ${rowPad}`}
