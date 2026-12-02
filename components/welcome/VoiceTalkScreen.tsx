@@ -58,7 +58,7 @@ export function VoiceTalkScreen({ onClose, onStop, onOpenChat }: Props) {
           <CloseIcon />
         </button>
         <p className="min-w-0 flex-1 truncate text-center text-[15px] font-medium text-white/85">
-          Talking with PPGo
+          Talking with PPGO
         </p>
         <button
           type="button"

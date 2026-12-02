@@ -95,7 +95,7 @@ export function ChatFlowHeader({
         <PpGoMark size={36} />
         <div className="min-w-0 flex-1">
           <p className="text-[15px] font-bold leading-tight text-[#0B1B32]">
-            PPGo
+            PPGO
           </p>
           <p className={`text-xs font-medium ${assistantTaglineClassName}`}>
             {assistantTagline}

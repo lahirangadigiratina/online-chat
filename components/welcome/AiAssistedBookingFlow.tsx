@@ -179,7 +179,7 @@ type ConfirmPartiesEditStep = null | "choose" | "sender" | "receiver";
 
 const INTAKE_OPENING_MESSAGE = (
   <>
-    Hi! I&apos;m PPGo. What are you sending today? Tell me what you&apos;re sending, what
+    Hi! I&apos;m PPGO. What are you sending today? Tell me what you&apos;re sending, what
     it&apos;s worth and where it&apos;s going — I&apos;ll recommend the best way to send it.
   </>
 );

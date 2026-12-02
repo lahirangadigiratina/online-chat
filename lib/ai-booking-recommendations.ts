@@ -124,7 +124,7 @@ export function buildAiRecommendBotText(
 
 }
 
-/** Line-item quote from PPGo's suggested add-ons (shown right after intake). */
+/** Line-item quote from PPGO's suggested add-ons (shown right after intake). */
 export function buildAiQuoteText(
   valueDollars: number,
   rec: AiRecommendation,

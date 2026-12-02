@@ -436,6 +436,8 @@ export function WelcomeScreen({
     setProtectionConditionsOpen(false);
     setManualPaymentChannel(null);
     setManualCounterTender(null);
+    setManualCouponEntry("");
+    setManualAppliedCoupon(null);
     setTrackingCopied(false);
     setManualDelivery(null);
     setStorePickerOpen(false);
@@ -460,6 +462,8 @@ export function WelcomeScreen({
     if (screen === "manualPrice" && prevScreenRef.current !== "manualPrice") {
       setManualPaymentChannel(null);
       setManualCounterTender(null);
+      setManualCouponEntry("");
+      setManualAppliedCoupon(null);
     }
     prevScreenRef.current = screen;
   }, [screen]);
@@ -507,6 +511,10 @@ export function WelcomeScreen({
     useState<ManualPaymentChannel>(null);
   const [manualCounterTender, setManualCounterTender] =
     useState<ManualCounterTender>(null);
+  const [manualCouponEntry, setManualCouponEntry] = useState("");
+  const [manualAppliedCoupon, setManualAppliedCoupon] = useState<string | null>(
+    null,
+  );
   const [trackingCopied, setTrackingCopied] = useState(false);
   const [manualDelivery, setManualDelivery] = useState<
     "door" | "parcelpoint" | null
@@ -1429,6 +1437,7 @@ export function WelcomeScreen({
       signatureAmount,
       packagingAmount,
       protectionAmount,
+      discountAmount,
       gstAmount,
       totalAmount,
     } = computeManualPriceParts({
@@ -1438,7 +1447,17 @@ export function WelcomeScreen({
       parcelValue,
       manualPackaging,
       manualSize,
+      appliedCoupon: manualAppliedCoupon,
     });
+
+    const applyManualCoupon = () => {
+      const code = manualCouponEntry.trim().toUpperCase();
+      if (code === "FULL100") {
+        setManualAppliedCoupon(code);
+      } else {
+        setManualAppliedCoupon(null);
+      }
+    };
     const totalLabel = formatManualMoney(totalAmount);
     const manualPaymentReady =
       manualPaymentChannel === "online" ||
@@ -1480,6 +1499,18 @@ export function WelcomeScreen({
               label="Parcel Protection"
               amount={formatManualMoney(protectionAmount)}
             />
+            <ManualCouponCodeSection
+              value={manualCouponEntry}
+              onChange={setManualCouponEntry}
+              onApply={applyManualCoupon}
+            />
+            {discountAmount > 0 ? (
+              <PriceLine
+                label="Coupon discount"
+                amount={`-${formatManualMoney(discountAmount)}`}
+                amountTone="savings"
+              />
+            ) : null}
             <PriceLine
               label="GST (10%)"
               amount={formatManualMoney(gstAmount)}
@@ -1521,6 +1552,7 @@ export function WelcomeScreen({
       parcelValue,
       manualPackaging,
       manualSize,
+      appliedCoupon: manualAppliedCoupon,
     });
     const totalLabel = formatManualMoney(totalAmount);
     const collectionPoint =
@@ -1679,19 +1711,19 @@ export function WelcomeScreen({
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-[#F7F8FA]">
-      <header className="shrink-0 px-6 pb-4 pt-10 sm:px-8 sm:pt-12">
-        <div className="flex justify-start">
+      <header className="shrink-0 px-4 pb-4 pt-10 sm:px-5 sm:pt-12">
+        <div className="flex w-full justify-start">
           <Image
             src="/ppgo-label.png"
             alt="PPGO"
-            width={1024}
-            height={256}
+            width={932}
+            height={189}
             priority
             unoptimized
-            className="h-[2.35rem] w-auto max-w-[min(17.5rem,88vw)] object-contain object-left"
+            className="block h-[2.75rem] w-auto max-w-full object-contain object-left"
           />
         </div>
-        <h1 className="mt-5 text-[1.75rem] font-bold leading-[1.2] tracking-tight text-[#0B1B32] sm:text-[2rem]">
+        <h1 className="mt-4 text-[1.75rem] font-bold leading-[1.2] tracking-tight text-[#0B1B32] sm:text-[2rem]">
           Hi, I&apos;m PPGO
         </h1>
         <p className="mt-3 max-w-md text-[15px] leading-snug text-[#5C6570] sm:text-[16px]">
@@ -2344,6 +2376,7 @@ function computeManualPriceParts(input: {
   parcelValue: string;
   manualPackaging: "yes" | "no" | null;
   manualSize: string | null;
+  appliedCoupon?: string | null;
 }) {
   const deliveryAmount = input.manualDelivery === "parcelpoint" ? 9.95 : 11.5;
   const signatureAmount = input.signatureOn ? 3.5 : 0;
@@ -2359,29 +2392,107 @@ function computeManualPriceParts(input: {
       (deliveryAmount + signatureAmount + packagingAmount + protectionAmount) *
         100,
     ) / 100;
+  let discountAmount = 0;
+  if (input.appliedCoupon?.toUpperCase() === "FULL100") {
+    discountAmount = subtotalAmount;
+  }
+  const taxableSubtotal = Math.max(
+    0,
+    Math.round((subtotalAmount - discountAmount) * 100) / 100,
+  );
   const gstAmount =
-    Math.round(subtotalAmount * MANUAL_GST_RATE * 100) / 100;
+    Math.round(taxableSubtotal * MANUAL_GST_RATE * 100) / 100;
   const totalAmount =
-    Math.round((subtotalAmount + gstAmount) * 100) / 100;
+    Math.round((taxableSubtotal + gstAmount) * 100) / 100;
   return {
     deliveryAmount,
     signatureAmount,
     packagingAmount,
     protectionAmount,
+    discountAmount,
     gstAmount,
     subtotalAmount,
     totalAmount,
   };
 }
 
+function LucideTagIcon({ size = 12 }: { size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden
+      className="lucide lucide-tag shrink-0 text-neutral-400"
+    >
+      <path
+        d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"
+        stroke="currentColor"
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <circle cx="7.5" cy="7.5" r=".5" fill="currentColor" />
+    </svg>
+  );
+}
+
+function ManualCouponCodeSection({
+  value,
+  onChange,
+  onApply,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  onApply: () => void;
+}) {
+  const couponInputId = "manual-coupon-code";
+
+  return (
+    <div className="pt-2">
+      <label
+        htmlFor={couponInputId}
+        className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold text-neutral-600"
+      >
+        <LucideTagIcon size={12} />
+        Coupon Code
+      </label>
+      <div className="flex items-center gap-2">
+        <input
+          id={couponInputId}
+          type="text"
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+          placeholder="Enter code"
+          aria-label="Coupon code"
+          className="h-11 min-w-0 flex-1 rounded-xl border border-neutral-200 bg-white px-4 text-[15px] text-[#0B1B32] outline-none placeholder:text-neutral-400 focus:border-neutral-300 focus:outline-none focus:ring-2 focus:ring-[#0A0A0A]/20"
+        />
+        <button
+          type="button"
+          onClick={onApply}
+          className="flex h-11 shrink-0 items-center justify-center rounded-xl border border-neutral-200 bg-white px-5 text-[15px] font-semibold text-neutral-500 transition active:scale-[0.99]"
+        >
+          Apply
+        </button>
+      </div>
+      <p className="mt-2 text-[13px] text-neutral-400">
+        Try FULL100 for a 100% discount.
+      </p>
+    </div>
+  );
+}
+
 function PriceLine({
   label,
   amount,
   strong,
+  amountTone = "default",
 }: {
   label: string;
   amount: string;
   strong?: boolean;
+  amountTone?: "default" | "savings";
 }) {
   return (
     <div className="flex items-center justify-between gap-3 text-[15px]">
@@ -2394,7 +2505,9 @@ function PriceLine({
         className={
           strong
             ? "font-bold text-[#0A0A0A]"
-            : "font-medium text-[#0A0A0A]"
+            : amountTone === "savings"
+              ? "font-medium text-emerald-600"
+              : "font-medium text-[#0A0A0A]"
         }
       >
         {amount}
