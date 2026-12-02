@@ -1484,6 +1484,11 @@ export function WelcomeScreen({
           </div>
 
           <div className="mt-6 space-y-3.5">
+            <ManualCouponCodeSection
+              value={manualCouponEntry}
+              onChange={setManualCouponEntry}
+              onApply={applyManualCoupon}
+            />
             <PriceLine label="Delivery" amount={formatManualMoney(deliveryAmount)} />
             {packagingAmount > 0 ? (
               <PriceLine
@@ -1498,11 +1503,6 @@ export function WelcomeScreen({
             <PriceLine
               label="Parcel Protection"
               amount={formatManualMoney(protectionAmount)}
-            />
-            <ManualCouponCodeSection
-              value={manualCouponEntry}
-              onChange={setManualCouponEntry}
-              onApply={applyManualCoupon}
             />
             {discountAmount > 0 ? (
               <PriceLine
@@ -2466,12 +2466,12 @@ function ManualCouponCodeSection({
           onChange={(event) => onChange(event.target.value)}
           placeholder="Enter code"
           aria-label="Coupon code"
-          className="h-11 min-w-0 flex-1 rounded-xl border border-neutral-200 bg-white px-4 text-[15px] text-[#0B1B32] outline-none placeholder:text-neutral-400 focus:border-neutral-300 focus:outline-none focus:ring-2 focus:ring-[#0A0A0A]/20"
+          className="h-11 min-w-0 flex-1 rounded-xl border-2 border-neutral-200 bg-white px-4 text-[15px] text-[#0B1B32] outline-none placeholder:text-neutral-400 focus:border-[#F25010] focus:outline-none"
         />
         <button
           type="button"
           onClick={onApply}
-          className="flex h-11 shrink-0 items-center justify-center rounded-xl border border-neutral-200 bg-white px-5 text-[15px] font-semibold text-neutral-500 transition active:scale-[0.99]"
+          className="flex h-11 shrink-0 items-center justify-center rounded-xl border border-[#F25010] bg-[#F25010] px-5 text-[15px] font-semibold text-white transition hover:bg-[#D4450E] active:scale-[0.99] active:bg-[#B83B0C]"
         >
           Apply
         </button>
