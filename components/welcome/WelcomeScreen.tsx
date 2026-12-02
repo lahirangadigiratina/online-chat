@@ -514,7 +514,6 @@ export function WelcomeScreen({
   const [storePickerOpen, setStorePickerOpen] = useState(false);
   const [storeQuery, setStoreQuery] = useState("");
   const [storeRadius, setStoreRadius] = useState(2);
-  const [savedStoreId, setSavedStoreId] = useState("westfield");
   const [collectionStoreId, setCollectionStoreId] = useState<string | null>(null);
   const openAiBooking = (opts?: {
     demo?: AiBookingDemo | null;
@@ -1046,10 +1045,6 @@ export function WelcomeScreen({
             onQueryChange={setStoreQuery}
             radius={storeRadius}
             onRadiusChange={setStoreRadius}
-            savedId={savedStoreId}
-            onToggleSave={(id) =>
-              setSavedStoreId((current) => (current === id ? "" : id))
-            }
             initialStoreId={collectionStoreId}
             onConfirm={(id) => {
               setCollectionStoreId(id);
@@ -2077,8 +2072,6 @@ function CollectStorePicker({
   onQueryChange,
   radius,
   onRadiusChange,
-  savedId,
-  onToggleSave,
   initialStoreId,
   onConfirm,
   onClose,
@@ -2087,8 +2080,6 @@ function CollectStorePicker({
   onQueryChange: (value: string) => void;
   radius: number;
   onRadiusChange: (value: number) => void;
-  savedId: string;
-  onToggleSave: (id: string) => void;
   initialStoreId: string | null;
   onConfirm: (id: string) => void;
   onClose: () => void;
@@ -2289,8 +2280,13 @@ function CollectStorePicker({
                       }}
                       className="min-w-0 flex-1 text-left"
                     >
-                      <span className="block text-[14px] font-bold leading-snug text-[#0A0A0A]">
-                        {store.name}
+                      <span className="flex items-start justify-between gap-3">
+                        <span className="text-[14px] font-bold leading-snug text-[#0A0A0A]">
+                          {store.name}
+                        </span>
+                        <span className="shrink-0 pt-0.5 text-[12px] tabular-nums leading-none text-[#717171]">
+                          {store.km.toFixed(1)} km
+                        </span>
                       </span>
                       <span className="mt-1 block text-[13px] leading-snug text-[#717171]">
                         {storeStreetLine(store.address)}
@@ -2324,44 +2320,6 @@ function CollectStorePicker({
                         <span>{store.hours}</span>
                       </span>
                     </button>
-                    <div className="flex w-10 shrink-0 flex-col items-end justify-between self-stretch">
-                      <span className="pt-0.5 text-[12px] tabular-nums leading-none text-[#717171]">
-                        {store.km.toFixed(1)} km
-                      </span>
-                      <button
-                        type="button"
-                        aria-label={
-                          savedId === store.id
-                            ? `Remove ${store.name}`
-                            : `Save ${store.name}`
-                        }
-                        aria-pressed={savedId === store.id}
-                        onClick={(event) => {
-                          event.stopPropagation();
-                          onToggleSave(store.id);
-                        }}
-                        className={
-                          savedId === store.id
-                            ? "text-[#E85A71]"
-                            : "text-[#A3A3A3]"
-                        }
-                      >
-                        <svg
-                          width="18"
-                          height="18"
-                          viewBox="0 0 24 24"
-                          fill={savedId === store.id ? "currentColor" : "none"}
-                          aria-hidden
-                        >
-                          <path
-                            d="M7 4.5h10a1 1 0 0 1 1 1V20l-6-3.2L6 20V5.5a1 1 0 0 1 1-1Z"
-                            stroke="currentColor"
-                            strokeWidth="1.6"
-                            strokeLinejoin="round"
-                          />
-                        </svg>
-                      </button>
-                    </div>
                   </div>
                 </div>
             ))
