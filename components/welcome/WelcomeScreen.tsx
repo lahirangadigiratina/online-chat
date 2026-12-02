@@ -1161,7 +1161,7 @@ export function WelcomeScreen({
             </h1>
           </div>
           <p className="mt-2 border-b border-neutral-200 pb-4 text-[14px] leading-snug text-neutral-500">
-            Enter who will receive the parcel and how to reach them.
+            Enter who&apos;s receiving the parcel and their contact details.
           </p>
 
           <div className="mt-5 space-y-4">
@@ -1682,17 +1682,17 @@ export function WelcomeScreen({
       <header className="shrink-0 px-6 pb-4 pt-10 sm:px-8 sm:pt-12">
         <div className="flex justify-start">
           <Image
-            src="/parcelpoint-compose-brand-transparent.png"
-            alt="PARCELPOINT Go"
+            src="/ppgo-label.png"
+            alt="PPGO"
             width={1024}
-            height={252}
+            height={256}
             priority
             unoptimized
             className="h-[2.35rem] w-auto max-w-[min(17.5rem,88vw)] object-contain object-left"
           />
         </div>
         <h1 className="mt-5 text-[1.75rem] font-bold leading-[1.2] tracking-tight text-[#0B1B32] sm:text-[2rem]">
-          Hi, I&apos;m PPGo
+          Hi, I&apos;m PPGO
         </h1>
         <p className="mt-3 max-w-md text-[15px] leading-snug text-[#5C6570] sm:text-[16px]">
           {WELCOME_PARCEL_INTRO}
