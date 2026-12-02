@@ -412,6 +412,8 @@ export function WelcomeScreen({
     setManualPackaging(null);
     setManualAddressQuery("");
     setAddressMenuOpen(false);
+    setManualSenderAddressQuery("");
+    setSenderAddressMenuOpen(false);
     setSenderPhone("");
     setSenderEmail("");
     setSenderBusiness("");
@@ -477,6 +479,8 @@ export function WelcomeScreen({
   const [manualPackaging, setManualPackaging] = useState<"yes" | "no" | null>(
     null,
   );
+  const [manualSenderAddressQuery, setManualSenderAddressQuery] = useState("");
+  const [senderAddressMenuOpen, setSenderAddressMenuOpen] = useState(false);
   const [manualAddressQuery, setManualAddressQuery] = useState("");
   const [addressMenuOpen, setAddressMenuOpen] = useState(false);
   const [senderPhone, setSenderPhone] = useState("");
@@ -629,6 +633,12 @@ export function WelcomeScreen({
   }
 
   if (screen === "manual") {
+    const senderAddressQuery = manualSenderAddressQuery.trim().toLowerCase();
+    const senderAddressMatches = senderAddressQuery
+      ? MANUAL_ADDRESSES.filter((address) =>
+          address.toLowerCase().includes(senderAddressQuery),
+        )
+      : [];
     const addressQuery = manualAddressQuery.trim().toLowerCase();
     const addressMatches = addressQuery
       ? MANUAL_ADDRESSES.filter((address) =>
@@ -749,6 +759,58 @@ export function WelcomeScreen({
           )}
 
           <p className="mb-2.5 mt-5 text-[15px] font-bold text-[#0B1B32]">
+            Sender Address
+          </p>
+          <div className="relative">
+            <label className="flex items-center gap-2 rounded-xl border border-neutral-200 bg-white px-3.5 py-3">
+              <SearchIcon />
+              <input
+                type="text"
+                value={manualSenderAddressQuery}
+                onChange={(event) => {
+                  setManualSenderAddressQuery(event.target.value);
+                  setSenderAddressMenuOpen(
+                    event.target.value.trim().length > 0,
+                  );
+                }}
+                placeholder="Search address"
+                aria-label="Search sender address"
+                aria-expanded={senderAddressMenuOpen}
+                aria-autocomplete="list"
+                className="min-w-0 flex-1 bg-transparent text-[15px] text-[#0B1B32] outline-none placeholder:text-neutral-400"
+              />
+            </label>
+            {senderAddressMenuOpen ? (
+              <div
+                role="listbox"
+                aria-label="Matching sender addresses"
+                className="absolute left-0 right-0 top-[calc(100%+6px)] z-10 max-h-52 overflow-y-auto rounded-xl border border-neutral-200 bg-white py-1 shadow-lg"
+              >
+                {senderAddressMatches.length > 0 ? (
+                  senderAddressMatches.map((address) => (
+                    <button
+                      key={`sender-${address}`}
+                      type="button"
+                      role="option"
+                      onClick={() => {
+                        setManualSenderAddressQuery(address);
+                        setSenderAddressMenuOpen(false);
+                      }}
+                      className="block w-full px-3.5 py-2.5 text-left text-[15px] leading-snug text-[#0B1B32] hover:bg-[#F7F8FA]"
+                    >
+                      {address}
+                    </button>
+                  ))
+                ) : (
+                  <p className="px-3.5 py-2.5 text-[14px] text-neutral-500">
+                    No matching addresses
+                  </p>
+                )}
+              </div>
+            ) : null}
+          </div>
+
+          <p className="mb-2.5 mt-5 text-[15px] font-bold text-[#0B1B32]">
             Receiver Address
           </p>
           <div className="relative">
@@ -762,7 +824,7 @@ export function WelcomeScreen({
                   setAddressMenuOpen(event.target.value.trim().length > 0);
                 }}
                 placeholder="Search address"
-                aria-label="Search address"
+                aria-label="Search receiver address"
                 aria-expanded={addressMenuOpen}
                 aria-autocomplete="list"
                 className="min-w-0 flex-1 bg-transparent text-[15px] text-[#0B1B32] outline-none placeholder:text-neutral-400"
