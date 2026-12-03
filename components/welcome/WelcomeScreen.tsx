@@ -91,32 +91,64 @@ function BookingPrimaryButton({
   label,
   onClick,
   disabled,
+  busy = false,
   showArrow = true,
 }: {
   label: string;
   onClick: () => void;
+  /** Validation blocked: muted orange (`opacity-60`), not native `disabled`. */
   disabled?: boolean;
+  /** Loading: native `disabled` + neutral gray fill. */
+  busy?: boolean;
   showArrow?: boolean;
 }) {
+  const validationBlocked = Boolean(disabled) && !busy;
+
   return (
     <button
       type="button"
-      onClick={onClick}
-      disabled={disabled}
-      className="flex h-11 shrink-0 items-center justify-center gap-2 rounded-2xl bg-[#F25010] px-6 text-sm font-semibold text-white transition-all hover:bg-[#D4450E] active:scale-[0.98] active:bg-[#B83B0C] disabled:cursor-not-allowed disabled:bg-neutral-300 disabled:text-neutral-400 sm:h-12 sm:px-8 sm:text-base"
+      onClick={() => {
+        if (validationBlocked || busy) return;
+        onClick();
+      }}
+      disabled={busy}
+      aria-disabled={validationBlocked || busy ? true : undefined}
+      className={`flex h-11 shrink-0 items-center justify-center gap-2 rounded-2xl bg-[#F25010] px-6 text-sm font-semibold text-white transition-all hover:bg-[#D4450E] active:scale-[0.98] active:bg-[#B83B0C] sm:h-12 sm:px-8 sm:text-base ${
+        validationBlocked ? "opacity-60" : ""
+      } disabled:cursor-not-allowed disabled:bg-neutral-300 disabled:text-neutral-400 disabled:opacity-100`}
     >
-      {label}
-      {showArrow ? (
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden>
+      {busy ? (
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          aria-hidden
+          className="animate-spin"
+        >
           <path
-            d="M5 12h14M13 6l6 6-6 6"
+            d="M12 3v3M12 18v3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M3 12h3M18 12h3M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12"
             stroke="currentColor"
             strokeWidth="2"
             strokeLinecap="round"
-            strokeLinejoin="round"
           />
         </svg>
-      ) : null}
+      ) : (
+        <>
+          {label}
+          {showArrow ? (
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden>
+              <path
+                d="M5 12h14M13 6l6 6-6 6"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          ) : null}
+        </>
+      )}
     </button>
   );
 }
