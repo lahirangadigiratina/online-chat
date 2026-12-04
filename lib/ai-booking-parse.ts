@@ -410,6 +410,7 @@ export type SenderContactDraft = {
   lastName: string;
   email: string;
   mobile: string;
+  address: string;
   businessName: string;
 };
 
@@ -427,6 +428,7 @@ export const EMPTY_SENDER_CONTACT_DRAFT: SenderContactDraft = {
   lastName: "",
   email: "",
   mobile: "",
+  address: "",
   businessName: "",
 };
 
@@ -453,15 +455,13 @@ export function contactDraftFromLine(text: string): ReceiverContactDraft {
 
 export function senderDraftFromLine(text: string): SenderContactDraft {
   const parsed = parseContactLine(text);
-  const hint = parsed.addressHint.trim();
-  const businessName =
-    hint && !/\d{2,}/.test(hint) && hint.length <= 80 ? hint : "";
   return {
     firstName: parsed.firstName,
     lastName: parsed.lastName,
     email: parsed.email,
     mobile: parsed.mobile,
-    businessName,
+    address: parsed.addressHint,
+    businessName: "",
   };
 }
 
@@ -479,6 +479,7 @@ export function readSenderContactFromForm(form: HTMLFormElement): SenderContactD
     lastName: formFieldValue(form, "sender-last-name"),
     email: formFieldValue(form, "sender-email"),
     mobile: buildAuMobileFromLocal(mobileLocal),
+    address: formFieldValue(form, "sender-address"),
     businessName: formFieldValue(form, "sender-organization"),
   };
 }
@@ -502,7 +503,11 @@ export function buildSenderContactLine(draft: SenderContactDraft): string {
   const name = [draft.firstName.trim(), draft.lastName.trim()]
     .filter(Boolean)
     .join(" ");
-  return [name, draft.email.trim(), draft.mobile.trim(), draft.businessName.trim()]
+  const address = draft.address.trim();
+  const withBusiness = draft.businessName.trim()
+    ? `${draft.businessName.trim()}, ${address}`
+    : address;
+  return [name, draft.email.trim(), draft.mobile.trim(), withBusiness]
     .filter(Boolean)
     .join(", ");
 }
@@ -562,7 +567,8 @@ export function isSenderContactComplete(draft: SenderContactDraft): boolean {
     draft.firstName.trim().length > 0 &&
     draft.lastName.trim().length > 0 &&
     draft.email.includes("@") &&
-    hasMinMobile(draft.mobile)
+    hasMinMobile(draft.mobile) &&
+    draft.address.trim().length >= 6
   );
 }
 
@@ -589,6 +595,7 @@ export function senderContactMissingLabels(draft: SenderContactDraft): string[] 
   if (!draft.lastName.trim()) missing.push("last name");
   if (!draft.email.includes("@")) missing.push("email");
   if (!hasMinMobile(draft.mobile)) missing.push("mobile number");
+  if (draft.address.trim().length < 6) missing.push("address");
   return missing;
 }
 
@@ -610,6 +617,7 @@ export function hasSenderContactProgress(draft: SenderContactDraft): boolean {
     draft.lastName.trim() ||
     draft.email.trim() ||
     draft.mobile.trim() ||
+    draft.address.trim() ||
     draft.businessName.trim()
   );
 }
@@ -638,7 +646,7 @@ export function buildContactDetailsFollowUpPrompt(
 
 export function buildContactDetailsEmptyPrompt(role: "sender" | "receiver"): string {
   if (role === "sender") {
-    return `Can you share your first name, last name, email and mobile? (Business name is optional.) Type them here or use the form below. 😊`;
+    return `Can you share your first name, last name, email, mobile and address? (Business name is optional.) Type them here or use the form below. 😊`;
   }
   return `Who should we send your parcel to? I'll need their first name, last name, mobile, email and delivery address — type them here or use the form below. 😊`;
 }
@@ -700,6 +708,7 @@ export function mergeSenderDraftWithLine(
     lastName: parsed.lastName.trim() || draft.lastName,
     email: parsed.email.trim() || draft.email,
     mobile: parsed.mobile.trim() || draft.mobile,
+    address: parsed.address.trim() || draft.address,
     businessName: parsed.businessName.trim() || draft.businessName,
   };
 }

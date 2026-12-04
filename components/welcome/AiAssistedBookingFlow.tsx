@@ -170,7 +170,7 @@ const CONFIRM_PARTIES_EDIT_PROMPT =
   "What would you like to change — sender or receiver details? Tap Sender or Receiver below, or type in the box. 😊";
 
 const CONFIRM_PARTIES_EDIT_SENDER_PROMPT =
-  "Share your updated sender details — first name, last name, email and mobile. Business name is optional. Type them in the box below. 😊";
+  "Share your updated sender details — first name, last name, email, mobile and address. Business name is optional. Type them in the box below. 😊";
 
 const CONFIRM_PARTIES_EDIT_RECEIVER_PROMPT =
   "Share your updated receiver details — name, mobile, email and delivery address. Type them in the box below. 😊";
@@ -236,7 +236,7 @@ function emptySendNudgeForPhase(
         return "Tap Sender or Receiver above, type your choice, or use Start over. 😊";
       }
       if (options?.confirmPartiesEditStep === "sender") {
-        return "Type your updated sender details in the box below — name, email, mobile and optional business. 😊";
+        return "Type your updated sender details in the box below — name, email, mobile, address and optional business. 😊";
       }
       if (options?.confirmPartiesEditStep === "receiver") {
         return "Type your updated receiver details in the box below — name, mobile, email and address. 😊";
@@ -559,6 +559,7 @@ function computeBookingSummaryLines(input: {
     senderName,
     sender.email.trim(),
     senderMobile,
+    sender.address.trim(),
     sender.businessName.trim(),
   ].filter(Boolean);
   const fromLine =
@@ -747,6 +748,7 @@ function ConfirmPartiesContent({
           { label: "Name:", value: senderName },
           { label: "Email:", value: sender.email },
           { label: "Mobile:", value: formatAuMobileLabel(sender.mobile) || sender.mobile },
+          { label: "Address:", value: sender.address },
           ...(sender.businessName.trim()
             ? [{ label: "Business:", value: sender.businessName }]
             : []),

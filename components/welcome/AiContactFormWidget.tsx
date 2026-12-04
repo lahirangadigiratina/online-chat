@@ -325,8 +325,36 @@ export function AiSenderContactFormWidget({
         />
       </FormSection>
 
+      <FormSection step="5" title="ADDRESS" className="mt-5">
+        <FieldFrame
+          locked={locked}
+          className="flex items-start gap-2 px-3.5 py-3"
+        >
+          <span className="mt-0.5 shrink-0 text-neutral-400">
+            <LocationPinIcon />
+          </span>
+          {locked ? (
+            <LockedValue value={draft.address} />
+          ) : (
+            <input
+              type="text"
+              id="sender-address"
+              name="sender-address"
+              value={draft.address}
+              onChange={(e) => onChange({ address: e.target.value })}
+              onInput={(e) => applyInputValue(e, (v) => onChange({ address: v }))}
+              className={`${FIELD_INPUT} w-full`}
+              placeholder="Street, suburb, state"
+              autoComplete="section-sender street-address"
+              aria-label="Sender address"
+              {...fieldProps}
+            />
+          )}
+        </FieldFrame>
+      </FormSection>
+
       {draft.businessName.trim() || !locked ? (
-        <FormSection step="5" title="BUSINESS NAME" className="mt-5">
+        <FormSection step="6" title="BUSINESS NAME" className="mt-5">
           <FieldFrame locked={locked} className="px-3.5 py-3">
             {locked ? (
               <LockedValue value={draft.businessName || "—"} />
