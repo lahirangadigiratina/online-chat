@@ -1130,8 +1130,7 @@ export function WelcomeScreen({
             </h1>
           </div>
           <p className="mt-2 border-b border-neutral-200 pb-4 text-[14px] leading-snug text-neutral-500">
-            Enter the sender&apos;s details. If we recognize their mobile, we&apos;ll
-            fill in matching fields.
+            Enter who&apos;s sending the parcel and their contact details.
           </p>
 
           <div className="mt-5 space-y-4">
@@ -1557,20 +1556,20 @@ export function WelcomeScreen({
               amount={formatManualMoney(protectionAmount)}
             />
             <PriceLine label="GST" amount={formatManualMoney(gstLineAmount)} />
-            <div className="space-y-3.5 border-t border-neutral-200 pt-3.5">
-              <PriceLine
-                label="Subtotal"
-                amount={formatManualMoney(breakdownSubtotal)}
-                strong
-              />
-              {couponApplied && manualAppliedCoupon ? (
+            {couponApplied && manualAppliedCoupon ? (
+              <div className="space-y-3.5 border-t border-neutral-200 pt-3.5">
+                <PriceLine
+                  label="Subtotal"
+                  amount={formatManualMoney(breakdownSubtotal)}
+                  strong
+                />
                 <PriceLine
                   label={`Coupon Applied (${manualAppliedCoupon})`}
                   amount={`-${formatManualMoney(couponDiscountTotal)}`}
                   amountTone="savings"
                 />
-              ) : null}
-            </div>
+              </div>
+            ) : null}
             <div className="border-t border-neutral-200 pt-3.5">
               <PriceLine
                 label="Total (incl GST)"
@@ -2546,7 +2545,7 @@ function ManualCouponCodeSection({
     <div className="pt-2">
       <label
         htmlFor={couponInputId}
-        className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold text-neutral-600"
+        className="mb-1.5 flex items-center gap-1.5 text-[11px] font-bold text-[#0A0A0A]"
       >
         <LucideTagIcon size={12} />
         Coupon Code
