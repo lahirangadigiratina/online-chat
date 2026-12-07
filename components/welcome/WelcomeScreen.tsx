@@ -1469,9 +1469,9 @@ export function WelcomeScreen({
       signatureAmount,
       packagingAmount,
       protectionAmount,
-      discountAmount,
       gstAmount,
       totalAmount,
+      subtotalAmount,
     } = computeManualPriceParts({
       manualDelivery,
       signatureOn,
@@ -1486,10 +1486,23 @@ export function WelcomeScreen({
       const code = manualCouponEntry.trim().toUpperCase();
       if (code === "FULL100") {
         setManualAppliedCoupon(code);
+        setManualCouponEntry(code);
       } else {
         setManualAppliedCoupon(null);
       }
     };
+
+    const removeManualCoupon = () => {
+      setManualAppliedCoupon(null);
+      setManualCouponEntry("");
+    };
+
+    const gstLineAmount =
+      Math.round(subtotalAmount * MANUAL_GST_RATE * 100) / 100;
+    const breakdownSubtotal =
+      Math.round((subtotalAmount + gstLineAmount) * 100) / 100;
+    const couponApplied = Boolean(manualAppliedCoupon);
+    const couponDiscountTotal = couponApplied ? breakdownSubtotal : 0;
     const totalLabel = formatManualMoney(totalAmount);
     const manualPaymentReady =
       manualPaymentChannel === "online" ||
@@ -1516,11 +1529,18 @@ export function WelcomeScreen({
           </div>
 
           <div className="mt-6 space-y-3.5">
-            <ManualCouponCodeSection
-              value={manualCouponEntry}
-              onChange={setManualCouponEntry}
-              onApply={applyManualCoupon}
-            />
+            {couponApplied && manualAppliedCoupon ? (
+              <ManualCouponAppliedBanner
+                code={manualAppliedCoupon}
+                onRemove={removeManualCoupon}
+              />
+            ) : (
+              <ManualCouponCodeSection
+                value={manualCouponEntry}
+                onChange={setManualCouponEntry}
+                onApply={applyManualCoupon}
+              />
+            )}
             <PriceLine label="Delivery" amount={formatManualMoney(deliveryAmount)} />
             {packagingAmount > 0 ? (
               <PriceLine
@@ -1536,19 +1556,28 @@ export function WelcomeScreen({
               label="Parcel Protection"
               amount={formatManualMoney(protectionAmount)}
             />
-            {discountAmount > 0 ? (
+            <PriceLine label="GST" amount={formatManualMoney(gstLineAmount)} />
+            <div className="space-y-3.5 border-t border-neutral-200 pt-3.5">
               <PriceLine
-                label="Coupon discount"
-                amount={`-${formatManualMoney(discountAmount)}`}
-                amountTone="savings"
+                label="Subtotal"
+                amount={formatManualMoney(breakdownSubtotal)}
+                strong
               />
-            ) : null}
-            <PriceLine
-              label="GST (10%)"
-              amount={formatManualMoney(gstAmount)}
-            />
+              {couponApplied && manualAppliedCoupon ? (
+                <PriceLine
+                  label={`Coupon Applied (${manualAppliedCoupon})`}
+                  amount={`-${formatManualMoney(couponDiscountTotal)}`}
+                  amountTone="savings"
+                />
+              ) : null}
+            </div>
             <div className="border-t border-neutral-200 pt-3.5">
-              <PriceLine label="Total" amount={totalLabel} strong />
+              <PriceLine
+                label="Total (incl GST)"
+                amount={totalLabel}
+                strong
+                amountStrong
+              />
             </div>
           </div>
 
@@ -2470,6 +2499,38 @@ function LucideTagIcon({ size = 12 }: { size?: number }) {
   );
 }
 
+function ManualCouponAppliedBanner({
+  code,
+  onRemove,
+}: {
+  code: string;
+  onRemove: () => void;
+}) {
+  return (
+    <div className="relative rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 pr-11">
+      <p className="text-[14px] font-medium text-emerald-800">Coupon applied</p>
+      <p className="mt-0.5 text-[15px] font-bold tracking-wide text-emerald-900">
+        {code}
+      </p>
+      <button
+        type="button"
+        onClick={onRemove}
+        className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-lg text-emerald-700 transition hover:bg-emerald-100/80"
+        aria-label="Remove coupon"
+      >
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden>
+          <path
+            d="M6 6l12 12M18 6 6 18"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+          />
+        </svg>
+      </button>
+    </div>
+  );
+}
+
 function ManualCouponCodeSection({
   value,
   onChange,
@@ -2519,11 +2580,13 @@ function PriceLine({
   label,
   amount,
   strong,
+  amountStrong,
   amountTone = "default",
 }: {
   label: string;
   amount: string;
   strong?: boolean;
+  amountStrong?: boolean;
   amountTone?: "default" | "savings";
 }) {
   return (
@@ -2535,11 +2598,13 @@ function PriceLine({
       </span>
       <span
         className={
-          strong
-            ? "font-bold text-[#0A0A0A]"
-            : amountTone === "savings"
-              ? "font-medium text-emerald-600"
-              : "font-medium text-[#0A0A0A]"
+          amountStrong
+            ? "text-[17px] font-bold text-[#0A0A0A]"
+            : strong
+              ? "font-bold text-[#0A0A0A]"
+              : amountTone === "savings"
+                ? "font-semibold text-emerald-600"
+                : "font-medium text-[#0A0A0A]"
         }
       >
         {amount}
